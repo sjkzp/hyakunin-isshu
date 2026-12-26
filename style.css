@@ -2552,6 +2552,7 @@ body.cat-shake { animation: catScreenShake 0.45s ease-in-out 3; }
 
 /* 猫モードON: 真面目なものは消して、パーティー会場に */
 body.cat-mode-on .blog-section,
+body.cat-mode-on .site-intro,
 body.cat-mode-on .title-footer { display: none !important; }
 body.cat-mode-on {
   background: linear-gradient(135deg, #ffe3ec, #fff3b0 30%, #caffbf 55%, #9bf6ff 80%, #ffc6ff);
