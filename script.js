@@ -830,7 +830,7 @@ function showCatCardDetail(card, owned, justBought) {
   detail.innerHTML = '<div class="cat-card-detail-inner">' +
     (justBought ? '<div class="cat-card-got">🎉 ゲット！</div>' : '') +
     catCardHTML(card, owned) +
-    '<div class="cat-card-detail-name">' + card.name + ' ' + '★'.repeat(card.rarity) + '</div>' +
+     '<div class="cat-card-detail-name">' + (owned ? card.name : '？？？') + ' ' + '★'.repeat(card.rarity) + '</div>' +
     (owned ? '<button class="cat-fav-btn" onclick="event.stopPropagation();toggleFavoriteCat(' + card.no + ')">' + (getFavoriteCat()===card.no ? '💖 お気に入り中（右下に固定）' : '🤍 お気に入りにして右下に固定') + '</button>' : '') + '</div>';
   detail.classList.remove('hidden');
 }
