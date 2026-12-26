@@ -3160,3 +3160,7 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .perfect-challenge{display:inline-block;margin:4px auto 0;padding:4px 16px;border-radius:999px;background:linear-gradient(135deg,#66bb6a,#2e7d32);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(46,125,50,.35)}
 .perfect-challenge.hidden{display:none}
 .settings-content .btn-back{box-sizing:border-box;width:100%;max-width:320px}
+@media (hover:none){
+  .choices-container button:hover:not(:disabled){transform:none;border-color:#d9b98f;background:#fff;box-shadow:var(--shadow-s)}
+  body.cat-mode-on .choices-container button:hover:not(:disabled){border-color:var(--pink-soft);background:#fff;box-shadow:0 3px 0 #f3d3dd}
+}
