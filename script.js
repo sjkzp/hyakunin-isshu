@@ -500,7 +500,7 @@ function sadCat(prevCombo) {
   const props = document.getElementById('cat-props');
   if (!overlay || !speech || !confetti) return;
 
-  const phrases = ['ざんねん…', 'おしいにゃ…', 'つぎは当たるよ！', 'にゃーん…'];
+  const phrases = ['えーん…', 'ざんねん…', 'おしいにゃ…', 'にゃーん…', 'えーん、つぎこそ…'];
   overlay.dataset.level = '0';
   overlay.dataset.dance = 'sad';
   overlay.dataset.mood = 'sad';
@@ -516,7 +516,22 @@ function sadCat(prevCombo) {
     banner.className = 'cat-combo-banner is-sad';
   }
   catConfettiBurst(confetti, ['💧', '☁', '・'], ['#90caf9', '#b0bec5', '#78909c'], 14);
-  if (props) props.innerHTML = '';
+  if (props) {
+    props.innerHTML = '';
+    ['💧', '💧', '💦'].forEach((t, i) => {
+      const tear = document.createElement('span');
+      tear.className = 'cat-tear';
+      tear.textContent = t;
+      tear.style.left = (38 + i * 12) + '%';
+      tear.style.animationDelay = (i * 0.28) + 's';
+      props.appendChild(tear);
+    });
+  }
+  const corner = document.getElementById('cat-corner');
+  if (corner) {
+    corner.classList.add('is-sad');
+    setTimeout(() => corner.classList.remove('is-sad'), 2000);
+  }
 
   if (soundEnabled) {
     const ctx = getCatAudio();
@@ -529,8 +544,8 @@ function sadCat(prevCombo) {
       playCatWrongSound(ctx, master, ctx.currentTime + 0.03);
     }
   }
-  duckCatBgm(1500);
-  showCatOverlay(overlay, 1500);
+  duckCatBgm(2000);
+  showCatOverlay(overlay, 2000);
 }
 
 
