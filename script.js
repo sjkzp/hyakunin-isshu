@@ -735,7 +735,6 @@ function awardCatPoints(n) {
 function catCardHTML(card, owned) {
   return '<div class="cat-card rarity-' + card.rarity + (owned ? ' is-owned' : ' is-unowned') + '" style="background:' + card.bg + '">' +
     '<div class="cat-card-no">No.' + String(card.no).padStart(3, '0') + '</div>' +
-    '<div class="cat-card-icon">' + card.icon + '</div>' +
     '<div class="cat-card-art" style="' + catCardSpriteStyle(card.no) + '"></div>' +
     (owned&&getFavoriteCat()===card.no?'<div class="cat-card-fav">💖</div>':'')+'<div class="cat-card-name">' + (owned ? card.name : '？？？') + '</div>' +
     '<div class="cat-card-stars">' + '★'.repeat(card.rarity) + '</div></div>';
