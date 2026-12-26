@@ -3155,3 +3155,4 @@ body.cat-big-showing .cat-corner{opacity:0;visibility:hidden}
 .pt-toast.is-minus{background:#607d8b}
 body:not(.cat-mode-on) .result-review-row{border-color:#e3d5c3}
 body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
+.list-item.is-perfect,.result-review-row.is-perfect{background:#dff3df!important;border-color:#8fce8f!important}

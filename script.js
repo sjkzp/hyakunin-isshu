@@ -1369,7 +1369,7 @@ function showList() {
     
     wakaInCategory.forEach(x => {
       const div = document.createElement("div");
-      div.className = "list-item";
+      div.className = "list-item" + (isPerfectSong(x.id) ? " is-perfect" : "");
       const isChecked = selected.includes(x.id);
       div.innerHTML = `
         <label class="list-label">
@@ -1545,13 +1545,13 @@ function renderResultReview(){
     const q=hyaku.find(x=>x.id===r.id);
     if(!q)return;
     const row=document.createElement('label');
-    row.className='result-review-row'+(r.correct?' is-correct':' is-wrong');
+    row.className='result-review-row'+(r.correct?' is-correct':' is-wrong')+(isPerfectSong(r.id)?' is-perfect':'');
     const mark=document.createElement('span');mark.className='result-review-mark';mark.textContent=r.correct?'⭕':'❌';
     const text=document.createElement('span');text.className='result-review-text';
     text.textContent='第'+q.id+'首 '+q.kanji+' ／ '+q.shimo;
     const checkWrap=document.createElement('span');checkWrap.className='result-review-check';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=isPerfectSong(q.id);
-    cb.addEventListener('change',()=>togglePerfectSong(q.id,cb.checked));
+    cb.addEventListener('change',()=>{togglePerfectSong(q.id,cb.checked);row.classList.toggle('is-perfect',cb.checked)});
     checkWrap.appendChild(cb);checkWrap.appendChild(document.createTextNode('完璧'));
     row.appendChild(mark);row.appendChild(text);row.appendChild(checkWrap);
     list.appendChild(row);
