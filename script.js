@@ -712,6 +712,8 @@ function getOwnedCatCards() {
 function updateCatPointsUI() {
   const pt = getCatPoints();
   const badge = document.getElementById('pt-badge');
+  const quizPt = document.getElementById('quiz-pt');
+  if (quizPt) quizPt.textContent = pt;
   if (badge) badge.textContent = pt + ' pt';
   const head = document.getElementById('cat-card-pt');
   if (head) head.textContent = pt + ' pt';
