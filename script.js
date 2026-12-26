@@ -201,6 +201,7 @@ function updateCatModeUI() {
   if (label) label.textContent = catModeEnabled ? '猫モード：ON' : '猫モード：OFF';
   if (corner) corner.classList.toggle('hidden', !catModeEnabled);
   document.body.classList.toggle('cat-mode-on', catModeEnabled);
+  ensureCatPartyDecor();
 }
 
 // 10種類のダンス。音楽はWeb Audioでその場生成するので音源ファイル不要
@@ -784,6 +785,27 @@ function setCatCardFilter(filter) {
   renderCatCards();
 }
 document.addEventListener('DOMContentLoaded', updateCatPointsUI);
+
+
+// 猫モードの浮遊デコレーション
+function ensureCatPartyDecor() {
+  if (document.getElementById('cat-party-decor')) return;
+  const decor = document.createElement('div');
+  decor.id = 'cat-party-decor';
+  decor.setAttribute('aria-hidden', 'true');
+  const icons = ['🐾','⭐','🎵','💖','🌸','🎈','✨','🐟','🎀','🍓','🌈','🎉'];
+  icons.forEach((icon, i) => {
+    const span = document.createElement('span');
+    span.textContent = icon;
+    span.style.left = (3 + (i * 8.3) % 92) + '%';
+    span.style.top = (4 + (i * 13.7) % 84) + '%';
+    span.style.fontSize = (1.3 + (i % 4) * 0.45) + 'rem';
+    span.style.animationDuration = (2.6 + (i % 5) * 0.55) + 's';
+    span.style.animationDelay = (-i * 0.37) + 's';
+    decor.appendChild(span);
+  });
+  document.body.appendChild(decor);
+}
 
 // 出題件数の選択肢を更新
 function updateQuizCountOptions() {
