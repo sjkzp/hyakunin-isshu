@@ -2743,3 +2743,4 @@ body.cat-mode-on .title-content::before { display: none; }
   .quit-btn{left:calc(12px + env(safe-area-inset-left));right:auto;bottom:calc(14px + env(safe-area-inset-bottom));padding:7px 14px;font-size:0;border-radius:999px}
   .quit-btn::after{content:'中断';font-size:.85rem;font-weight:700}
 }
+.list-share-buttons{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}

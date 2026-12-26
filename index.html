@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。">
 <meta name="twitter:image" content="https://sjkzp.github.io/hyakunin-isshu/hyakunin_ogp.png" />
 
-<link rel="stylesheet" href="style.css?v=20261226-25">
+<link rel="stylesheet" href="style.css?v=20261226-27">
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -268,8 +268,7 @@
         <option value="">保存済みパターンを選択</option>
       </select>
       <button class="btn-pattern-load" onclick="loadPattern()">読み込み</button>
-      <button class="btn-pattern-share" onclick="sharePatternCode()">🔗 共有コードをコピー</button>
-      <button class="btn-pattern-import" onclick="importPatternCode()">コードを読み込む</button>
+      <button class="btn-pattern-import" onclick="importPatternCode()">共有コードを読み込む</button>
       <button class="btn-pattern-rename" onclick="renamePattern()">名前変更</button>
       <button class="btn-pattern-delete" onclick="deletePattern()">削除</button>
     </div>
@@ -279,6 +278,9 @@
     <div class="list-footer-buttons">
       <button class="btn-save-pattern" onclick="savePattern()">選択を保存</button>
       <button class="btn-back" onclick="backToTitle()">戻る</button>
+    </div>
+    <div class="list-share-buttons">
+      <button class="btn-pattern-share" onclick="sharePatternCode()">🔗 共有コードを発行</button>
     </div>
   </div>
 </div>
@@ -405,7 +407,7 @@
 <div id="feedback" class="feedback hidden"></div>
 
 <script src="data.js?v=20260127"></script>
-<script src="script.js?v=20261226-25"></script>
+<script src="script.js?v=20261226-27"></script>
 <div id="cat-card-modal" class="cat-card-modal hidden" role="dialog" aria-label="猫カード">
   <div class="cat-card-panel">
     <div class="cat-card-head">
