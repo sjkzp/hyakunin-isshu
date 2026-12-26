@@ -445,8 +445,8 @@ body {
 
 .quit-btn {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: calc(20px + env(safe-area-inset-left));
   background: rgba(139, 0, 0, 0.8);
   color: white;
   border: none;
