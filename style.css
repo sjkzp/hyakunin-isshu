@@ -2106,3 +2106,213 @@ body {
     animation-iteration-count: 1;
   }
 }
+
+/* ===== 猫ダンス10パターン＋コンボドパ演出 ===== */
+.cat-stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 78%, var(--cat-c1, #ff5d8f) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 45% at 18% 18%, var(--cat-c2, #ffb703) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 84% 14%, var(--cat-c3, #4cc9f0) 0%, transparent 60%);
+  opacity: 0.5;
+}
+.cat-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -38vmax;
+  width: 130vmax;
+  height: 130vmax;
+  transform: translateX(-50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.20) 0deg 7deg, transparent 7deg 16deg);
+  border-radius: 50%;
+  animation: catRays 9s linear infinite;
+}
+.cat-celebration[data-level="2"] .cat-stage { opacity: 0.68; }
+.cat-celebration[data-level="3"] .cat-stage { opacity: 0.85; }
+.cat-celebration[data-mood="sad"] .cat-stage { opacity: 0.28; }
+.cat-celebration[data-mood="sad"] .cat-stage::before { animation: none; opacity: 0.3; }
+@keyframes catRays { to { transform: translateX(-50%) rotate(360deg); } }
+
+.cat-dance-label {
+  position: absolute;
+  top: 9vh;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  padding: 8px 26px;
+  background: linear-gradient(135deg, var(--cat-c1, #ff5d8f), var(--cat-c2, #ffb703));
+  border: 4px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-size: clamp(1.3rem, 5vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.30);
+}
+.cat-celebration.is-dancing .cat-dance-label { animation: catLabelPop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+@keyframes catLabelPop {
+  0% { transform: translateX(-50%) rotate(-14deg) scale(0.2); opacity: 0; }
+  60% { transform: translateX(-50%) rotate(4deg) scale(1.18); opacity: 1; }
+  100% { transform: translateX(-50%) rotate(-3deg) scale(1); opacity: 1; }
+}
+
+.cat-combo-banner {
+  position: absolute;
+  top: 19vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(2rem, 9vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: 2px rgba(120, 40, 0, 0.55);
+  text-shadow: 0 4px 0 #ff8f00, 0 8px 0 rgba(230, 81, 0, 0.75), 0 14px 28px rgba(0,0,0,0.35);
+}
+.cat-combo-banner:empty { display: none; }
+.cat-celebration.is-dancing .cat-combo-banner { animation: catComboPop 0.5s cubic-bezier(0.2, 2.0, 0.4, 1) both, catComboPulse 0.42s ease-in-out 0.5s infinite alternate; }
+.cat-combo-banner.is-fever {
+  background: linear-gradient(90deg, #ff1744, #ff9100, #ffea00, #00e676, #00b0ff, #d500f9, #ff1744);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 0 rgba(0,0,0,0.35)) drop-shadow(0 10px 22px rgba(255, 80, 0, 0.55));
+  animation: catComboPop 0.5s cubic-bezier(0.2, 2.0, 0.4, 1) both, catComboPulse 0.36s ease-in-out 0.5s infinite alternate, catRainbow 1.1s linear infinite !important;
+}
+.cat-combo-banner.is-sad {
+  font-size: clamp(1.4rem, 6vw, 2.6rem);
+  color: #eceff1;
+  -webkit-text-stroke: 1px rgba(55, 71, 79, 0.6);
+  text-shadow: 0 4px 0 rgba(84, 110, 122, 0.8), 0 10px 22px rgba(0,0,0,0.3);
+}
+@keyframes catComboPop {
+  0% { transform: translateX(-50%) scale(0.1) rotate(-10deg); opacity: 0; }
+  60% { transform: translateX(-50%) scale(1.35) rotate(3deg); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes catComboPulse {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.09); }
+}
+@keyframes catRainbow { to { background-position: 220% 0; } }
+
+.cat-props { position: absolute; inset: 0; }
+.cat-prop {
+  position: absolute;
+  line-height: 1;
+  opacity: 0;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+.cat-celebration.is-dancing .cat-prop { animation: catPropFloat 1.5s ease-in-out infinite alternate; }
+@keyframes catPropFloat {
+  0% { transform: translateY(16px) rotate(-14deg) scale(0.6); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-26px) rotate(14deg) scale(1.15); opacity: 1; }
+}
+
+body.cat-shake { animation: catScreenShake 0.45s ease-in-out 3; }
+@keyframes catScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(5px, -4px) rotate(0.4deg); }
+  50% { transform: translate(-5px, 3px) rotate(-0.4deg); }
+  75% { transform: translate(4px, 4px); }
+}
+
+/* ダンス別アニメーション */
+.cat-celebration.is-dancing[data-dance="disco"] .cat-dance-img { animation: catDanceDisco 0.49s ease-in-out infinite alternate; }
+@keyframes catDanceDisco {
+  0% { transform: translateY(0) rotate(-9deg) skewX(-4deg); }
+  50% { transform: translateY(-34px) rotate(0deg) scale(1.04); }
+  100% { transform: translateY(0) rotate(9deg) skewX(4deg); }
+}
+.cat-celebration.is-dancing[data-dance="samba"] .cat-dance-img { animation: catDanceSamba 0.30s ease-in-out infinite alternate; }
+@keyframes catDanceSamba {
+  0% { transform: translate(-16px, 0) rotate(-7deg) scale(1, 0.94); }
+  50% { transform: translate(0, -30px) rotate(0deg) scale(0.96, 1.06); }
+  100% { transform: translate(16px, 0) rotate(7deg) scale(1, 0.94); }
+}
+.cat-celebration.is-dancing[data-dance="hula"] .cat-dance-img { animation: catDanceHula 0.85s ease-in-out infinite alternate; }
+@keyframes catDanceHula {
+  0% { transform: translateX(-26px) rotate(-6deg) scaleX(0.96); }
+  50% { transform: translateX(0) translateY(-10px) rotate(0deg) scaleX(1.02); }
+  100% { transform: translateX(26px) rotate(6deg) scaleX(0.96); }
+}
+.cat-celebration.is-dancing[data-dance="ballet"] .cat-dance-img { animation: catDanceBallet 1.15s ease-in-out infinite; }
+@keyframes catDanceBallet {
+  0% { transform: translateY(0) scaleX(1) rotate(-3deg); }
+  25% { transform: translateY(-42px) scaleX(0.12) rotate(0deg); }
+  50% { transform: translateY(-8px) scaleX(-1) rotate(3deg); }
+  75% { transform: translateY(-42px) scaleX(-0.12) rotate(0deg); }
+  100% { transform: translateY(0) scaleX(1) rotate(-3deg); }
+}
+.cat-celebration.is-dancing[data-dance="hiphop"] .cat-dance-img { animation: catDanceHiphop 0.64s ease-in-out infinite; }
+@keyframes catDanceHiphop {
+  0%, 100% { transform: translateY(6px) rotate(-4deg) scale(1.03, 0.92); }
+  30% { transform: translateY(-24px) rotate(4deg) scale(0.97, 1.04); }
+  55% { transform: translateY(8px) rotate(5deg) scale(1.04, 0.90); }
+  80% { transform: translateY(-18px) rotate(-5deg) scale(0.98, 1.03); }
+}
+.cat-celebration.is-dancing[data-dance="rock"] .cat-dance-img { animation: catDanceRock 0.32s ease-in-out infinite alternate; }
+@keyframes catDanceRock {
+  0% { transform: translateY(0) rotate(-11deg) scale(1.02, 0.95); }
+  100% { transform: translateY(-28px) rotate(11deg) scale(0.97, 1.05); }
+}
+.cat-celebration.is-dancing[data-dance="matsuri"] .cat-dance-img { animation: catDanceMatsuri 0.45s ease-in-out infinite; }
+@keyframes catDanceMatsuri {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 0.94); }
+  35% { transform: translateY(-52px) rotate(-8deg) scale(0.96, 1.06); }
+  65% { transform: translateY(-14px) rotate(8deg); }
+}
+.cat-celebration.is-dancing[data-dance="idol"] .cat-dance-img { animation: catDanceIdol 0.40s ease-in-out infinite alternate; }
+@keyframes catDanceIdol {
+  0% { transform: translateY(0) rotate(-6deg) scale(0.98); }
+  55% { transform: translateY(-44px) rotate(0deg) scale(1.08); }
+  100% { transform: translateY(0) rotate(6deg) scale(0.98); }
+}
+.cat-celebration.is-dancing[data-dance="tango"] .cat-dance-img { animation: catDanceTango 1.05s ease-in-out infinite alternate; }
+@keyframes catDanceTango {
+  0% { transform: translateX(-42px) rotate(-13deg); }
+  45% { transform: translateX(0) translateY(-16px) rotate(0deg) scale(1.03); }
+  100% { transform: translateX(42px) translateY(10px) rotate(16deg); }
+}
+.cat-celebration.is-dancing[data-dance="robot"] .cat-dance-img { animation: catDanceRobot 0.94s steps(1, end) infinite; }
+@keyframes catDanceRobot {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  12.5% { transform: translate(-18px, -10px) rotate(-8deg); }
+  25% { transform: translate(-18px, 6px) rotate(6deg) scaleX(-1); }
+  37.5% { transform: translate(0, -26px) rotate(0deg) scaleX(-1); }
+  50% { transform: translate(18px, -10px) rotate(8deg) scaleX(-1); }
+  62.5% { transform: translate(18px, 6px) rotate(-6deg); }
+  75% { transform: translate(0, -30px) rotate(0deg); }
+  87.5% { transform: translate(-10px, 0) rotate(-10deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+.cat-celebration.is-dancing[data-dance="sad"] .cat-dance-img {
+  animation: catDanceSad 0.9s ease-in-out infinite alternate;
+  filter: grayscale(0.55) drop-shadow(0 14px 18px rgba(90, 45, 20, 0.32));
+  height: min(34vh, 300px);
+}
+@keyframes catDanceSad {
+  0% { transform: translateY(10px) rotate(-4deg) scale(1, 0.96); }
+  100% { transform: translateY(18px) rotate(4deg) scale(1, 0.94); }
+}
+.cat-celebration[data-mood="sad"] .cat-speech { border-color: #78909c; color: #455a64; }
+.cat-celebration[data-mood="sad"] .cat-speech::after { border-top-color: #78909c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-stage::before,
+  .cat-celebration.is-dancing .cat-dance-img,
+  .cat-celebration.is-dancing .cat-dance-label,
+  .cat-celebration.is-dancing .cat-combo-banner,
+  .cat-celebration.is-dancing .cat-prop,
+  body.cat-shake {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+}

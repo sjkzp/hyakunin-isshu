@@ -18,6 +18,10 @@ let quizCount = 10; // 出題件数
 let catModeEnabled = false; // 猫モード
 let catCelebrationTimer = null;
 let catPhraseIndex = 0;
+let catDanceBag = [];
+let catAudioCtx = null;
+let catMusicGain = null;
+let catNoiseBuffer = null;
 
 // フィードバック表示用のタイマーID
 let feedbackTimer = null;
@@ -171,8 +175,11 @@ function toggleCatMode() {
   if (catModeCheckbox) catModeCheckbox.checked = catModeEnabled;
   updateCatModeUI();
   if (catModeEnabled) {
-    if (soundEnabled) playCatSound();
     celebrateCat(1, '猫モード、はじまるよ！');
+  } else {
+    stopCatMusic();
+    const overlay = document.getElementById('cat-celebration');
+    if (overlay) overlay.classList.add('hidden');
   }
 }
 
@@ -189,80 +196,325 @@ function updateCatModeUI() {
   document.body.classList.toggle('cat-mode-on', catModeEnabled);
 }
 
-function celebrateCat(currentCombo, message) {
-  const overlay = document.getElementById('cat-celebration');
-  const speech = document.getElementById('cat-speech');
-  const confetti = document.getElementById('cat-confetti');
-  if (!overlay || !speech || !confetti) return;
+// 10種類のダンス。音楽はWeb Audioでその場生成するので音源ファイル不要
+const CAT_DANCES = [
+  { id:'disco',  name:'ディスコ',   icon:'🪩', bpm:122, wave:'sawtooth', root:43, drums:'four',
+    bass:[0,-1,12,-1,0,-1,12,-1,3,-1,15,-1,5,-1,7,-1],
+    melody:[12,-1,15,-1,19,-1,15,-1,17,-1,15,-1,12,-1,10,-1],
+    marks:['🪩','★','✦','●'], colors:['#ff2ea6','#00e5ff','#ffe600','#b388ff'] },
+  { id:'samba',  name:'サンバ',     icon:'🥁', bpm:142, wave:'triangle', root:45, drums:'samba',
+    bass:[0,-1,-1,0,-1,-1,7,-1,0,-1,-1,0,-1,10,-1,7,-1],
+    melody:[12,-1,16,-1,19,-1,16,12,-1,14,-1,16,-1,19,-1,-1],
+    marks:['🥁','🌺','★','♪'], colors:['#00c853','#ffea00','#ff5722','#00b0ff'] },
+  { id:'hula',   name:'ハワイアン', icon:'🌺', bpm:92,  wave:'triangle', root:48, drums:'soft',
+    bass:[0,-1,-1,-1,7,-1,-1,-1,5,-1,-1,-1,7,-1,-1,-1],
+    melody:[12,-1,16,-1,19,-1,16,-1,21,-1,19,-1,16,-1,12,-1],
+    marks:['🌺','🌴','✿','♪'], colors:['#ff8fab','#ffb703','#80ed99','#4cc9f0'] },
+  { id:'ballet', name:'バレエ',     icon:'🩰', bpm:104, wave:'sine',     root:50, drums:'none',
+    bass:[0,-1,-1,-1,7,-1,-1,-1,4,-1,-1,-1,7,-1,-1,-1],
+    melody:[12,-1,16,-1,19,-1,24,-1,21,-1,19,-1,16,-1,12,-1],
+    marks:['🩰','✦','♡','✿'], colors:['#ffc2d4','#ffffff','#cdb4db','#a2d2ff'] },
+  { id:'hiphop', name:'ヒップホップ', icon:'🎧', bpm:94, wave:'square',   root:41, drums:'boom',
+    bass:[0,-1,-1,0,-1,-1,10,-1,0,-1,-1,0,-1,3,-1,-1],
+    melody:[12,-1,-1,15,-1,12,-1,-1,10,-1,-1,12,-1,-1,-1,-1],
+    marks:['🎧','★','⚡','●'], colors:['#ffe600','#ff6d00','#00e676','#2979ff'] },
+  { id:'rock',   name:'ロック',     icon:'🎸', bpm:152, wave:'sawtooth', root:40, drums:'rock',
+    bass:[0,0,-1,0,0,-1,0,-1,3,3,-1,3,5,-1,7,-1],
+    melody:[12,-1,12,-1,15,-1,12,-1,19,-1,17,-1,15,-1,12,-1],
+    marks:['🎸','⚡','★','🔥'], colors:['#ff1744','#ff9100','#ffff00','#212121'] },
+  { id:'matsuri',name:'お祭り',     icon:'🏮', bpm:134, wave:'square',   root:45, drums:'taiko',
+    bass:[0,-1,0,-1,7,-1,0,-1,0,-1,0,-1,10,-1,7,-1],
+    melody:[12,-1,14,-1,17,-1,19,-1,17,-1,14,-1,12,-1,14,-1],
+    marks:['🏮','🎆','✿','★'], colors:['#ff5252','#ffd740','#69f0ae','#40c4ff'] },
+  { id:'idol',   name:'アイドル',   icon:'🎤', bpm:150, wave:'square',   root:48, drums:'four',
+    bass:[0,-1,7,-1,9,-1,7,-1,5,-1,7,-1,12,-1,7,-1],
+    melody:[16,-1,19,-1,21,-1,19,-1,16,-1,14,-1,16,-1,19,-1],
+    marks:['🎤','💖','★','✦'], colors:['#ff80bf','#ffd6ff','#caffbf','#9bf6ff'] },
+  { id:'tango',  name:'タンゴ',     icon:'🌹', bpm:112, wave:'triangle', root:43, drums:'tango',
+    bass:[0,-1,-1,7,-1,-1,0,-1,3,-1,-1,10,-1,-1,7,-1],
+    melody:[19,-1,-1,18,-1,15,-1,-1,14,-1,-1,15,-1,12,-1,-1],
+    marks:['🌹','♡','✦','●'], colors:['#d50000','#212121','#ffd740','#ff8a80'] },
+  { id:'robot',  name:'ロボット',   icon:'🤖', bpm:128, wave:'square',   root:45, drums:'four',
+    bass:[0,0,12,0,0,0,12,0,3,3,15,3,5,5,17,5],
+    melody:[12,-1,12,15,-1,12,-1,19,12,-1,12,15,-1,22,-1,19],
+    marks:['🤖','⚙','✦','●'], colors:['#00e5ff','#76ff03','#e040fb','#ffff00'] },
+];
 
-  const phrases = ['やったー！', 'すごい！', 'にゃんとも正解！', 'その調子！', 'ぴょんぴょん！', '天才かも！'];
-  let text = message;
-  if (!text) {
-    if (currentCombo >= 10) text = currentCombo + '問連続！すごすぎ！';
-    else if (currentCombo >= 5) text = currentCombo + '問連続！にゃんばってる！';
-    else if (currentCombo >= 3) text = currentCombo + '問連続！いいぞー！';
-    else text = phrases[catPhraseIndex++ % phrases.length];
+function nextCatDance() {
+  if (catDanceBag.length === 0) {
+    catDanceBag = CAT_DANCES.map((_, i) => i);
+    for (let i = catDanceBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [catDanceBag[i], catDanceBag[j]] = [catDanceBag[j], catDanceBag[i]];
+    }
   }
-  speech.textContent = text;
+  return CAT_DANCES[catDanceBag.pop()];
+}
 
-  const level = currentCombo >= 10 ? 3 : currentCombo >= 5 ? 2 : currentCombo >= 3 ? 1 : 0;
-  overlay.dataset.level = String(level);
+function getCatAudio() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!catAudioCtx) catAudioCtx = new AudioCtx();
+  if (catAudioCtx.state === 'suspended') catAudioCtx.resume();
+  return catAudioCtx;
+}
 
+function stopCatMusic() {
+  if (catMusicGain && catAudioCtx) {
+    try {
+      const t = catAudioCtx.currentTime;
+      catMusicGain.gain.cancelScheduledValues(t);
+      catMusicGain.gain.setTargetAtTime(0.0001, t, 0.03);
+      const old = catMusicGain;
+      setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 250);
+    } catch (e) {}
+  }
+  catMusicGain = null;
+}
+
+function catTone(ctx, dest, freq, start, dur, type, vol, slideTo) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain); gain.connect(dest);
+  osc.start(start); osc.stop(start + dur + 0.05);
+}
+
+function catNoise(ctx, dest, start, dur, vol, filterFreq, type) {
+  if (!catNoiseBuffer) {
+    catNoiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+    const data = catNoiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = catNoiseBuffer;
+  src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = type || 'highpass';
+  filter.frequency.value = filterFreq;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(vol, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  src.connect(filter); filter.connect(gain); gain.connect(dest);
+  src.start(start); src.stop(start + dur + 0.05);
+}
+
+function midiFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+// 正解コイン音。コンボが伸びるほど音程が上がる
+function playCatCorrectSound(ctx, dest, comboCount, when) {
+  const base = 880 * Math.pow(2, Math.min(comboCount, 12) / 12);
+  catTone(ctx, dest, base, when, 0.12, 'square', 0.10);
+  catTone(ctx, dest, base * 1.5, when + 0.07, 0.22, 'square', 0.10);
+  catTone(ctx, dest, base * 2, when + 0.14, 0.30, 'sine', 0.08);
+}
+
+// 不正解音。しょんぼり下降＋ぼよん
+function playCatWrongSound(ctx, dest, when) {
+  catTone(ctx, dest, 392, when, 0.28, 'sawtooth', 0.07, 311);
+  catTone(ctx, dest, 330, when + 0.24, 0.34, 'sawtooth', 0.07, 247);
+  catTone(ctx, dest, 220, when + 0.52, 0.45, 'sine', 0.12, 110);
+}
+
+function playCatDanceMusic(dance, level, comboCount) {
+  const ctx = getCatAudio();
+  if (!ctx) return 1800;
+  stopCatMusic();
+  const master = ctx.createGain();
+  master.gain.value = 0.9;
+  const comp = ctx.createDynamicsCompressor();
+  master.connect(comp); comp.connect(ctx.destination);
+  catMusicGain = master;
+
+  const t0 = ctx.currentTime + 0.03;
+  playCatCorrectSound(ctx, master, comboCount, t0);
+
+  const stepDur = 60 / dance.bpm / 4;
+  const bars = level >= 2 ? 2 : 1;
+  const steps = 16 * bars;
+  const musicStart = t0 + 0.18;
+  for (let step = 0; step < steps; step++) {
+    const t = musicStart + step * stepDur;
+    const s16 = step % 16;
+    // ドラム
+    if (dance.drums === 'four' || dance.drums === 'rock') {
+      if (s16 % 4 === 0) catTone(ctx, master, 150, t, 0.16, 'sine', 0.32, 45);
+      if (s16 === 4 || s16 === 12) catNoise(ctx, master, t, 0.14, 0.16, 1800, 'bandpass');
+      if (s16 % 2 === 0) catNoise(ctx, master, t, s16 % 4 === 2 ? 0.12 : 0.04, 0.07, 8000);
+    } else if (dance.drums === 'samba') {
+      if (s16 === 0 || s16 === 7 || s16 === 8 || s16 === 14) catTone(ctx, master, 130, t, 0.18, 'sine', 0.30, 55);
+      catNoise(ctx, master, t, 0.05, s16 % 2 ? 0.10 : 0.05, 9000);
+      if (s16 === 4 || s16 === 12) catNoise(ctx, master, t, 0.10, 0.13, 2500, 'bandpass');
+    } else if (dance.drums === 'boom') {
+      if (s16 === 0 || s16 === 7 || s16 === 10) catTone(ctx, master, 140, t, 0.20, 'sine', 0.34, 42);
+      if (s16 === 4 || s16 === 12) catNoise(ctx, master, t, 0.16, 0.18, 1600, 'bandpass');
+      if (s16 % 2 === 0) catNoise(ctx, master, t, 0.035, 0.06, 8500);
+    } else if (dance.drums === 'taiko') {
+      if (s16 % 4 === 0) catTone(ctx, master, 110, t, 0.30, 'sine', 0.38, 48);
+      if (s16 === 6 || s16 === 14) catTone(ctx, master, 180, t, 0.14, 'sine', 0.20, 90);
+      if (s16 % 2 === 1) catNoise(ctx, master, t, 0.04, 0.05, 6000);
+    } else if (dance.drums === 'tango') {
+      if (s16 === 0 || s16 === 6 || s16 === 8 || s16 === 14) catTone(ctx, master, 120, t, 0.18, 'sine', 0.26, 50);
+      if (s16 === 4 || s16 === 12) catNoise(ctx, master, t, 0.08, 0.10, 3000, 'bandpass');
+    } else if (dance.drums === 'soft') {
+      if (s16 % 4 === 0) catTone(ctx, master, 120, t, 0.20, 'sine', 0.16, 60);
+      if (s16 % 2 === 1) catNoise(ctx, master, t, 0.06, 0.04, 9000);
+    }
+    // ベースとメロディ
+    const bassNote = dance.bass[s16];
+    if (bassNote >= 0) catTone(ctx, master, midiFreq(dance.root + bassNote), t, stepDur * 1.8, dance.wave, 0.13);
+    const melNote = dance.melody[s16];
+    if (melNote >= 0) {
+      catTone(ctx, master, midiFreq(dance.root + 12 + melNote), t, stepDur * 2.2, dance.wave, 0.11);
+      if (level >= 1) catTone(ctx, master, midiFreq(dance.root + 24 + melNote), t, stepDur * 1.6, 'sine', 0.045);
+    }
+  }
+  // フィニッシュのキラキラ
+  const end = musicStart + steps * stepDur;
+  [0, 4, 7, 12].forEach((n, i) => {
+    catTone(ctx, master, midiFreq(dance.root + 24 + n), end + i * 0.07, 0.35, 'sine', 0.09);
+  });
+  return Math.round((end - t0 + 0.55) * 1000);
+}
+
+function catConfettiBurst(confetti, marks, colors, count) {
   confetti.innerHTML = '';
-  const marks = ['★', '♥', '●', '🐾', '✿'];
-  const colors = ['#ff5d8f', '#ffb703', '#4cc9f0', '#80ed99', '#b388ff', '#ff8fab'];
-  const count = 26 + level * 18;
   for (let i = 0; i < count; i++) {
     const piece = document.createElement('span');
     piece.className = 'cat-confetti-piece';
     piece.textContent = marks[i % marks.length];
     piece.style.left = (Math.random() * 100) + '%';
     piece.style.color = colors[i % colors.length];
-    piece.style.fontSize = (14 + Math.random() * 22) + 'px';
-    piece.style.animationDelay = (Math.random() * 0.35) + 's';
-    piece.style.animationDuration = (1.1 + Math.random() * 0.9) + 's';
-    piece.style.setProperty('--drift', ((Math.random() - 0.5) * 160) + 'px');
-    piece.style.setProperty('--spin', ((Math.random() - 0.5) * 540) + 'deg');
+    piece.style.fontSize = (14 + Math.random() * 26) + 'px';
+    piece.style.animationDelay = (Math.random() * 0.4) + 's';
+    piece.style.animationDuration = (1.1 + Math.random() * 1.1) + 's';
+    piece.style.setProperty('--drift', ((Math.random() - 0.5) * 220) + 'px');
+    piece.style.setProperty('--spin', ((Math.random() - 0.5) * 720) + 'deg');
     confetti.appendChild(piece);
   }
+}
 
+function catPropsBurst(props, dance) {
+  if (!props) return;
+  props.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('span');
+    el.className = 'cat-prop';
+    el.textContent = i % 3 === 0 ? dance.icon : dance.marks[i % dance.marks.length];
+    el.style.left = (4 + Math.random() * 92) + '%';
+    el.style.top = (8 + Math.random() * 62) + '%';
+    el.style.fontSize = (22 + Math.random() * 34) + 'px';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    props.appendChild(el);
+  }
+}
+
+function showCatOverlay(overlay, duration) {
   if (catCelebrationTimer !== null) clearTimeout(catCelebrationTimer);
   overlay.classList.remove('hidden');
   overlay.classList.remove('is-dancing');
-  void overlay.offsetWidth; // アニメーションを最初から再生
+  void overlay.offsetWidth;
   overlay.classList.add('is-dancing');
-  if (soundEnabled) playCatSound(level);
   catCelebrationTimer = setTimeout(() => {
     overlay.classList.add('hidden');
     overlay.classList.remove('is-dancing');
-    confetti.innerHTML = '';
+    document.body.classList.remove('cat-shake');
     catCelebrationTimer = null;
-  }, 1900 + level * 250);
+  }, duration);
 }
 
-function playCatSound(level = 0) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const notes = level >= 2 ? [659.25, 783.99, 1046.5, 1318.5] : [659.25, 783.99, 1046.5];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const start = ctx.currentTime + i * 0.09;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.24);
-    });
-  } catch (e) {
-    // 音が出なくても演出は続ける
+function celebrateCat(currentCombo, message) {
+  const overlay = document.getElementById('cat-celebration');
+  const speech = document.getElementById('cat-speech');
+  const confetti = document.getElementById('cat-confetti');
+  const label = document.getElementById('cat-dance-label');
+  const banner = document.getElementById('cat-combo-banner');
+  const props = document.getElementById('cat-props');
+  if (!overlay || !speech || !confetti) return;
+
+  const dance = nextCatDance();
+  const level = currentCombo >= 10 ? 3 : currentCombo >= 5 ? 2 : currentCombo >= 3 ? 1 : 0;
+  overlay.dataset.level = String(level);
+  overlay.dataset.dance = dance.id;
+  overlay.dataset.mood = 'happy';
+  overlay.style.setProperty('--cat-c1', dance.colors[0]);
+  overlay.style.setProperty('--cat-c2', dance.colors[1]);
+  overlay.style.setProperty('--cat-c3', dance.colors[2]);
+
+  const phrases = ['やったー！', 'すごい！', 'にゃんとも正解！', 'その調子！', 'ぴょんぴょん！', '天才かも！'];
+  let text = message;
+  if (!text) {
+    if (currentCombo >= 10) text = currentCombo + '問連続！神にゃん！';
+    else if (currentCombo >= 5) text = currentCombo + '問連続！フィーバー！';
+    else if (currentCombo >= 3) text = currentCombo + '問連続！いいぞー！';
+    else text = phrases[catPhraseIndex++ % phrases.length];
   }
+  speech.textContent = text;
+  if (label) label.textContent = dance.icon + ' ' + dance.name + 'にゃん！';
+  if (banner) {
+    banner.textContent = currentCombo >= 10 ? '🔥 ' + currentCombo + ' COMBO!! 🔥'
+      : currentCombo >= 5 ? '⭐ ' + currentCombo + ' COMBO! ⭐'
+      : currentCombo >= 2 ? currentCombo + ' COMBO!'
+      : '';
+    banner.className = 'cat-combo-banner' + (level >= 2 ? ' is-fever' : '');
+  }
+
+  catConfettiBurst(confetti, dance.marks.concat(['★', '🐾']), dance.colors, 30 + level * 26);
+  catPropsBurst(props, dance);
+  if (level >= 2) {
+    document.body.classList.remove('cat-shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('cat-shake');
+  }
+
+  let duration = 2100 + level * 500;
+  if (soundEnabled) duration = Math.max(duration, playCatDanceMusic(dance, level, currentCombo) + 250);
+  showCatOverlay(overlay, duration);
+}
+
+// 不正解時のしょんぼり猫
+function sadCat(prevCombo) {
+  const overlay = document.getElementById('cat-celebration');
+  const speech = document.getElementById('cat-speech');
+  const confetti = document.getElementById('cat-confetti');
+  const label = document.getElementById('cat-dance-label');
+  const banner = document.getElementById('cat-combo-banner');
+  const props = document.getElementById('cat-props');
+  if (!overlay || !speech || !confetti) return;
+
+  const phrases = ['ざんねん…', 'おしいにゃ…', 'つぎは当たるよ！', 'にゃーん…'];
+  overlay.dataset.level = '0';
+  overlay.dataset.dance = 'sad';
+  overlay.dataset.mood = 'sad';
+  overlay.style.setProperty('--cat-c1', '#90a4ae');
+  overlay.style.setProperty('--cat-c2', '#b0bec5');
+  overlay.style.setProperty('--cat-c3', '#78909c');
+  speech.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+  if (label) label.textContent = '💧 ざんねんにゃん…';
+  if (banner) {
+    banner.textContent = prevCombo >= 3 ? prevCombo + 'コンボ終了…' : '';
+    banner.className = 'cat-combo-banner is-sad';
+  }
+  catConfettiBurst(confetti, ['💧', '☁', '・'], ['#90caf9', '#b0bec5', '#78909c'], 14);
+  if (props) props.innerHTML = '';
+
+  if (soundEnabled) {
+    const ctx = getCatAudio();
+    if (ctx) {
+      stopCatMusic();
+      const master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(ctx.destination);
+      catMusicGain = master;
+      playCatWrongSound(ctx, master, ctx.currentTime + 0.03);
+    }
+  }
+  showCatOverlay(overlay, 1500);
 }
 
 // 出題件数の選択肢を更新
@@ -509,8 +761,8 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     selectedButton.classList.add('selected-correct');
     
     showFeedback('⭕ 正解', 'correct');
-    if (soundEnabled) playSound('correct');
     if (catModeEnabled) celebrateCat(combo);
+    else if (soundEnabled) playSound('correct');
     
     // コンボが3以上の時は炎エフェクト
     if (combo >= 3) {
@@ -535,6 +787,7 @@ function answer(isCorrect, selectedButton, correctAnswer) {
       wrong++;
       hasWrongAnswerInCurrentQuestion = true;
     }
+    const prevCombo = combo;
     combo = 0;
     
     // 選択したボタンをグレーアウトして無効化
@@ -542,7 +795,8 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     selectedButton.disabled = true;
     
     showFeedback('❌ 残念', 'wrong');
-    if (soundEnabled) playSound('wrong');
+    if (catModeEnabled) sadCat(prevCombo);
+    else if (soundEnabled) playSound('wrong');
     
     document.querySelector('.combo-box').classList.remove('active');
     
@@ -656,29 +910,15 @@ function showFeedback(text, type) {
 }
 
 function playSound(type) {
-  // Web Audio APIを使って簡単な音を生成
-  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-  const oscillator = audioContext.createOscillator();
-  const gainNode = audioContext.createGain();
-  
-  oscillator.connect(gainNode);
-  gainNode.connect(audioContext.destination);
-  
-  if (type === 'correct') {
-    oscillator.frequency.value = 523.25; // C5
-    oscillator.type = 'sine';
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.3);
-  } else {
-    oscillator.frequency.value = 220; // A3
-    oscillator.type = 'triangle';
-    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.2);
-  }
+  try {
+    const ctx = getCatAudio();
+    if (!ctx) return;
+    const master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(ctx.destination);
+    if (type === 'correct') playCatCorrectSound(ctx, master, combo, ctx.currentTime + 0.02);
+    else playCatWrongSound(ctx, master, ctx.currentTime + 0.02);
+  } catch (e) {}
 }
 
 function updateStats() {
