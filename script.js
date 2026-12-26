@@ -1590,9 +1590,7 @@ function showResult(fromQuit) {
   }
 
   renderResultReview();
-  if (!fromQuit && catModeEnabled && total > 0 && rate >= 80) {
-    setTimeout(() => celebrateCat(Math.max(combo, 5), 'すごーい！'), 450);
-  }
+  stopCatCelebration();
 }
 
 
