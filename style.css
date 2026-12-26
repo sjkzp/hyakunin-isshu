@@ -2749,3 +2749,4 @@ body.cat-mode-on .title-content::before { display: none; }
 .cat-series-tabs button.is-active{background:linear-gradient(135deg,#f8bbd0,#f48fb1);color:#fff}
 .pattern-load-section .btn-pattern-load,.pattern-load-section .btn-pattern-import,.pattern-load-section .btn-pattern-rename,.pattern-load-section .btn-pattern-delete{min-width:10.5em;text-align:center}
 .list-share-buttons .btn-pattern-share{padding:15px 40px;font-size:1.2rem;border-radius:10px;min-width:13em;text-align:center}
+.feedback{top:16%;z-index:1001}
