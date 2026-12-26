@@ -2750,3 +2750,10 @@ body.cat-mode-on .title-content::before { display: none; }
 .pattern-load-section .btn-pattern-load,.pattern-load-section .btn-pattern-import,.pattern-load-section .btn-pattern-rename,.pattern-load-section .btn-pattern-delete{min-width:10.5em;text-align:center}
 .list-share-buttons .btn-pattern-share{padding:15px 40px;font-size:1.2rem;border-radius:10px;min-width:13em;text-align:center}
 .feedback{top:16%;z-index:1001}
+.cat-corner{transition:bottom .55s cubic-bezier(.2,1.7,.4,1),opacity .3s ease}
+body.hint-open .cat-corner{bottom:calc(8px + 36vh)}
+.pattern-load-section .btn-pattern-load,.pattern-load-section .btn-pattern-import,.pattern-load-section .btn-pattern-rename,.pattern-load-section .btn-pattern-delete{flex:0 0 auto;width:11em;min-width:11em;box-sizing:border-box}
+.list-share-buttons{margin:12px 0}
+@keyframes catDetailPopIn{from{transform:translateY(50px) scale(.7);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.cat-card-detail-inner{animation:catDetailPopIn .35s cubic-bezier(.2,1.6,.4,1) both;max-width:86vw}
+.cat-card-detail{padding:16px;box-sizing:border-box}

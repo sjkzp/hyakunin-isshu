@@ -1071,10 +1071,12 @@ function showQuiz() {
   if (hintMode === 'always') {
     // 常に表示モード
     if (hintContainer) hintContainer.classList.remove('hidden');
+    document.body.classList.add('hint-open');
     if (hintBtn) hintBtn.style.display = 'none'; // ボタンを非表示
   } else {
     // 表示・非表示を選択モード
     if (hintContainer) hintContainer.classList.add('hidden');
+    document.body.classList.remove('hint-open');
     if (hintBtn) {
       hintBtn.style.display = 'block';
       hintBtn.textContent = '💡 ヒントを表示';
@@ -1448,9 +1450,11 @@ function toggleHint() {
   
   if (hintContainer.classList.contains('hidden')) {
     hintContainer.classList.remove('hidden');
+    document.body.classList.add('hint-open');
     hintBtn.textContent = '💡 ヒントを非表示';
   } else {
     hintContainer.classList.add('hidden');
+    document.body.classList.remove('hint-open');
     hintBtn.textContent = '💡 ヒントを表示';
   }
 }
