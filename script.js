@@ -647,6 +647,144 @@ function duckCatBgm(durationMs) {
   }, { passive: true });
 });
 
+
+// ========================================
+// ptと猫カード100種（衣装10×テーマ10）
+// ========================================
+const CAT_CARD_THEMES = [
+  { id:'sakura', name:'さくら', icon:'🌸', bg:'linear-gradient(160deg,#ffe3ec,#ffb7c5 55%,#ff8fab)', rarity:1 },
+  { id:'umi', name:'うみ', icon:'🌊', bg:'linear-gradient(160deg,#caf0f8,#48cae4 55%,#0077b6)', rarity:1 },
+  { id:'mori', name:'もり', icon:'🌲', bg:'linear-gradient(160deg,#d8f3dc,#74c69d 55%,#2d6a4f)', rarity:1 },
+  { id:'aki', name:'あき', icon:'🍁', bg:'linear-gradient(160deg,#ffe5d9,#f4a261 55%,#bc4749)', rarity:2 },
+  { id:'yuki', name:'ゆき', icon:'❄️', bg:'linear-gradient(160deg,#ffffff,#caf0f8 55%,#90e0ef)', rarity:2 },
+  { id:'yuyake', name:'ゆうやけ', icon:'🌇', bg:'linear-gradient(160deg,#ffd6a5,#ff8c69 55%,#9d4edd)', rarity:2 },
+  { id:'niji', name:'にじ', icon:'🌈', bg:'linear-gradient(160deg,#ffadad,#ffd6a5 30%,#fdffb6 50%,#caffbf 70%,#9bf6ff)', rarity:3 },
+  { id:'matsuri-yoru', name:'まつりの夜', icon:'🏮', bg:'linear-gradient(160deg,#3a0ca3,#7209b7 55%,#f72585)', rarity:3 },
+  { id:'hoshizora', name:'ほしぞら', icon:'⭐', bg:'linear-gradient(160deg,#10002b,#3c096c 55%,#5a189a)', rarity:4 },
+  { id:'gold', name:'きらきら金', icon:'👑', bg:'linear-gradient(160deg,#fff3b0,#ffd60a 45%,#e09f3e 75%,#9e6b1e)', rarity:5 },
+];
+const CAT_CARD_COSTUMES = [
+  { id:'disco', name:'ディスコ' }, { id:'samba', name:'サンバ' }, { id:'hula', name:'ハワイアン' },
+  { id:'ballet', name:'バレエ' }, { id:'hiphop', name:'ヒップホップ' }, { id:'rock', name:'ロック' },
+  { id:'matsuri', name:'お祭り' }, { id:'idol', name:'アイドル' }, { id:'tango', name:'タンゴ' },
+  { id:'robot', name:'ロボット' },
+];
+const CAT_CARDS = [];
+CAT_CARD_THEMES.forEach((theme, ti) => {
+  CAT_CARD_COSTUMES.forEach((costume, ci) => {
+    const rarity = Math.min(5, theme.rarity + (ci >= 8 ? 1 : 0));
+    CAT_CARDS.push({
+      no: ti * 10 + ci + 1,
+      id: theme.id + '-' + costume.id,
+      name: theme.name + costume.name + '猫',
+      theme: theme, costume: costume, rarity: rarity,
+      price: [0, 50, 100, 200, 350, 600][rarity],
+    });
+  });
+});
+let catCardFilter = 'all';
+
+function getCatPoints() { return parseInt(localStorage.getItem('cat-points') || '0', 10) || 0; }
+function getOwnedCatCards() {
+  try { return JSON.parse(localStorage.getItem('cat-cards-owned') || '[]'); } catch (e) { return []; }
+}
+function updateCatPointsUI() {
+  const pt = getCatPoints();
+  const badge = document.getElementById('pt-badge');
+  if (badge) badge.textContent = pt + ' pt';
+  const head = document.getElementById('cat-card-pt');
+  if (head) head.textContent = pt + ' pt';
+  const count = document.getElementById('cat-card-count');
+  if (count) count.textContent = '（' + getOwnedCatCards().length + ' / 100）';
+}
+function awardCatPoints(n) {
+  localStorage.setItem('cat-points', String(getCatPoints() + n));
+  updateCatPointsUI();
+  const toast = document.createElement('div');
+  toast.className = 'pt-toast';
+  toast.textContent = '+' + n + ' pt';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 1400);
+}
+function catCardHTML(card, owned) {
+  return '<div class="cat-card rarity-' + card.rarity + (owned ? ' is-owned' : ' is-unowned') + '" style="background:' + card.theme.bg + '">' +
+    '<div class="cat-card-no">No.' + String(card.no).padStart(3, '0') + '</div>' +
+    '<div class="cat-card-icon">' + card.theme.icon + '</div>' +
+    '<img src="cat-' + card.costume.id + '.webp" alt="">' +
+    '<div class="cat-card-name">' + card.name + '</div>' +
+    '<div class="cat-card-stars">' + '★'.repeat(card.rarity) + '</div></div>';
+}
+function renderCatCards() {
+  const grid = document.getElementById('cat-card-grid');
+  if (!grid) return;
+  const owned = getOwnedCatCards();
+  const pt = getCatPoints();
+  grid.innerHTML = '';
+  CAT_CARDS.forEach(card => {
+    const has = owned.includes(card.id);
+    if (catCardFilter === 'owned' && !has) return;
+    if (catCardFilter === 'unowned' && has) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'cat-card-wrap';
+    wrap.innerHTML = catCardHTML(card, has);
+    wrap.querySelector('.cat-card').addEventListener('click', () => showCatCardDetail(card, has));
+    const btn = document.createElement('button');
+    btn.className = 'cat-card-buy';
+    if (has) { btn.textContent = '持ってる'; btn.disabled = true; }
+    else {
+      btn.textContent = card.price + ' ptで買う';
+      btn.disabled = pt < card.price;
+      btn.addEventListener('click', () => buyCatCard(card));
+    }
+    wrap.appendChild(btn);
+    grid.appendChild(wrap);
+  });
+  updateCatPointsUI();
+}
+function buyCatCard(card) {
+  const owned = getOwnedCatCards();
+  if (owned.includes(card.id)) return;
+  const pt = getCatPoints();
+  if (pt < card.price) { alert('ptが足りないよ。あと' + (card.price - pt) + 'pt'); return; }
+  localStorage.setItem('cat-points', String(pt - card.price));
+  owned.push(card.id);
+  localStorage.setItem('cat-cards-owned', JSON.stringify(owned));
+  renderCatCards();
+  showCatCardDetail(card, true, true);
+  if (catModeEnabled) celebrateCat(1, '「' + card.name + '」ゲット！');
+}
+function showCatCardDetail(card, owned, justBought) {
+  const detail = document.getElementById('cat-card-detail');
+  if (!detail) return;
+  detail.innerHTML = '<div class="cat-card-detail-inner">' +
+    (justBought ? '<div class="cat-card-got">🎉 ゲット！</div>' : '') +
+    catCardHTML(card, owned) +
+    '<div class="cat-card-detail-name">' + card.name + '（' + card.price + 'pt）</div></div>';
+  detail.classList.remove('hidden');
+}
+function closeCatCardDetail() {
+  const detail = document.getElementById('cat-card-detail');
+  if (detail) detail.classList.add('hidden');
+}
+function openCatCards() {
+  const modal = document.getElementById('cat-card-modal');
+  if (modal) modal.classList.remove('hidden');
+  renderCatCards();
+}
+function closeCatCards() {
+  const modal = document.getElementById('cat-card-modal');
+  if (modal) modal.classList.add('hidden');
+  closeCatCardDetail();
+}
+function setCatCardFilter(filter) {
+  catCardFilter = filter;
+  document.querySelectorAll('.cat-card-filters button').forEach(b => {
+    b.classList.toggle('is-active', b.dataset.filter === filter);
+  });
+  renderCatCards();
+}
+document.addEventListener('DOMContentLoaded', updateCatPointsUI);
+
 // 出題件数の選択肢を更新
 function updateQuizCountOptions() {
   const quizCountSelect = document.getElementById('quiz-count');
@@ -880,6 +1018,7 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     // 一度も不正解していない場合のみ正解数をカウント
     if (!hasWrongAnswerInCurrentQuestion) {
       correct++;
+      awardCatPoints(10);
       combo++;
       if (combo > maxCombo) maxCombo = combo;
     } else {
