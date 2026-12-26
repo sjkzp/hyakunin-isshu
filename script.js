@@ -728,6 +728,7 @@ function updateCatPointsUI() {
 }
 function getPerfectSongs(){try{const a=JSON.parse(localStorage.getItem('hyakunin-perfect')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>=1&&n<=100):[]}catch(e){return[]}}
 function isPerfectSong(id){return getPerfectSongs().includes(id)}
+function togglePerfectInList(id,cb){togglePerfectSong(id,cb.checked);const row=cb.closest('.list-item');if(row)row.classList.toggle('is-perfect',cb.checked)}
 function togglePerfectSong(id,on){const set=new Set(getPerfectSongs());if(on)set.add(id);else set.delete(id);localStorage.setItem('hyakunin-perfect',JSON.stringify([...set].sort((a,b)=>a-b)))}
 function awardCatPoints(n) {
   localStorage.setItem('cat-points', String(Math.max(0, getCatPoints() + n)));
@@ -1374,8 +1375,9 @@ function showList() {
         <label class="list-label">
           <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelect(${x.id}, this.checked)">
           <span class="list-number">${x.id}.</span>
-          <span class="list-text">${x.kanji}</span>${isPerfectSong(x.id) ? '<span class="perfect-badge">完璧</span>' : ''}
+          <span class="list-text">${x.kanji}</span>
         </label>
+        <label class="perfect-check"><input type="checkbox" ${isPerfectSong(x.id) ? 'checked' : ''} onchange="togglePerfectInList(${x.id}, this)">完璧</label>
         <button class="detail-btn" onclick="showWakaDetail(${x.id})">詳細</button>
       `;
       categoryContent.appendChild(div);

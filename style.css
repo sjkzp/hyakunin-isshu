@@ -3164,3 +3164,6 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
   .choices-container button:hover:not(:disabled){transform:none;border-color:#d9b98f;background:#fff;box-shadow:var(--shadow-s)}
   body.cat-mode-on .choices-container button:hover:not(:disabled){border-color:var(--pink-soft);background:#fff;box-shadow:0 3px 0 #f3d3dd}
 }
+.perfect-check{display:flex;align-items:center;gap:5px;margin-left:auto;padding:6px 10px;border-radius:999px;background:#e8f5e9;color:#2e7d32;font-weight:800;white-space:nowrap;cursor:pointer}
+.perfect-check input{width:22px;height:22px;accent-color:#43a047}
+.list-item .detail-btn{margin-left:8px}
