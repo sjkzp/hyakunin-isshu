@@ -2706,3 +2706,7 @@ body.cat-mode-on .title-content::before { background: linear-gradient(45deg,#ffe
 .cat-card.is-unowned .cat-card-art { filter: brightness(0) opacity(.35); }
 body.cat-mode-on .title-content { background: #fffdf9; }
 body.cat-mode-on .title-content::before { display: none; }
+.cat-card{position:relative}
+.cat-card-fav{position:absolute;top:4px;right:6px;font-size:18px;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.cat-fav-btn{margin-top:12px;padding:10px 18px;border:2px solid #f48fb1;border-radius:999px;background:#fff0f5;color:#c2185b;font-weight:700;font-size:15px;cursor:pointer}
+.cat-fav-btn:active{transform:scale(.96)}

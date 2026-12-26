@@ -200,6 +200,7 @@ function updateCatModeUI() {
   if (corner) corner.classList.toggle('hidden', !catModeEnabled);
   document.body.classList.toggle('cat-mode-on', catModeEnabled);
   ensureCatPartyDecor();
+  if (catModeEnabled && typeof applyFavoriteCat === 'function') applyFavoriteCat();
 }
 
 // 10種類のダンス。音楽はWeb Audioでその場生成するので音源ファイル不要
@@ -434,6 +435,10 @@ function showCatOverlay(overlay, duration) {
   }, duration);
 }
 
+
+function getFavoriteCat(){const n=parseInt(localStorage.getItem('cat-favorite')||'',10);return (n>=1&&n<=100&&getOwnedCatCards().includes(n))?n:null;}
+function applyFavoriteCat(){const fav=getFavoriteCat();const corner=document.getElementById('cat-corner');if(fav&&corner)setCatArt(corner,'cat-cards-sheet.webp',fav);return fav;}
+function toggleFavoriteCat(no){if(getFavoriteCat()===no){localStorage.removeItem('cat-favorite');}else{localStorage.setItem('cat-favorite',String(no));}applyFavoriteCat();renderCatCards();const card=CAT_CARDS[no-1];showCatCardDetail(card,true,false);}
 function celebrateCat(currentCombo, message) {
   const overlay = document.getElementById('cat-celebration');
   const speech = document.getElementById('cat-speech');
@@ -459,12 +464,12 @@ function celebrateCat(currentCombo, message) {
     const cardNo = ownedCards[Math.floor(Math.random() * ownedCards.length)];
     const card = CAT_CARDS[cardNo - 1];
     setCatArt(danceImg, 'cat-cards-sheet.webp', cardNo);
-    setCatArt(cornerImg, 'cat-cards-sheet.webp', cardNo);
+    if(!applyFavoriteCat())setCatArt(cornerImg, 'cat-cards-sheet.webp', cardNo);
     const labelEl = document.getElementById('cat-dance-label');
     if (labelEl && card) labelEl.textContent = '🃏 ' + card.name + '登場！';
   } else {
     setCatArt(danceImg, 'cat-' + dance.id + '.webp');
-    setCatArt(cornerImg, 'cat-' + dance.id + '.webp');
+    if(!applyFavoriteCat())setCatArt(cornerImg, 'cat-' + dance.id + '.webp');
   }
 
   const phrases = ['やったー！', 'すごい！', 'にゃんとも正解！', 'その調子！', 'ぴょんぴょん！', '天才かも！'];
@@ -725,7 +730,7 @@ function catCardHTML(card, owned) {
     '<div class="cat-card-no">No.' + String(card.no).padStart(3, '0') + '</div>' +
     '<div class="cat-card-icon">' + card.icon + '</div>' +
     '<div class="cat-card-art" style="' + catCardSpriteStyle(card.no) + '"></div>' +
-    '<div class="cat-card-name">' + (owned ? card.name : '？？？') + '</div>' +
+    (owned&&getFavoriteCat()===card.no?'<div class="cat-card-fav">💖</div>':'')+'<div class="cat-card-name">' + (owned ? card.name : '？？？') + '</div>' +
     '<div class="cat-card-stars">' + '★'.repeat(card.rarity) + '</div></div>';
 }
 function renderCatCards() {
@@ -777,7 +782,8 @@ function showCatCardDetail(card, owned, justBought) {
   detail.innerHTML = '<div class="cat-card-detail-inner">' +
     (justBought ? '<div class="cat-card-got">🎉 ゲット！</div>' : '') +
     catCardHTML(card, owned) +
-    '<div class="cat-card-detail-name">' + card.name + '（' + card.price + 'pt）</div></div>';
+    '<div class="cat-card-detail-name">' + card.name + ' ' + '★'.repeat(card.rarity) + '</div>' +
+    (owned ? '<button class="cat-fav-btn" onclick="toggleFavoriteCat(' + card.no + ')">' + (getFavoriteCat()===card.no ? '💖 お気に入り中（右下に固定）' : '🤍 お気に入りにして右下に固定') + '</button>' : '') + '</div>';
   detail.classList.remove('hidden');
 }
 function closeCatCardDetail() {
@@ -801,7 +807,7 @@ function setCatCardFilter(filter) {
   });
   renderCatCards();
 }
-document.addEventListener('DOMContentLoaded', updateCatPointsUI);
+document.addEventListener('DOMContentLoaded', () => { updateCatPointsUI(); applyFavoriteCat(); });
 
 
 
