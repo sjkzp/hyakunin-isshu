@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>クイズで暗記【百人一首】  | 無料で学べる和歌学習アプリ</title>
 <meta name="description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。初心者から上級者まで、自分のペースで学習できます。">
-<meta name="keywords" content="百人一首,暗記,クイズ,和歌,学習,無料,かるた,古典,日本文学">
 <meta name="author" content="クイズで暗記【百人一首】">
 
 <!-- OGP (Open Graph Protocol) -->
 <meta property="og:title" content="クイズで暗記【百人一首】  | 無料で学べる和歌学習アプリ">
 <meta property="og:description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://sjkzp.github.io/hyakunin-isshu/">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:image" content="https://sjkzp.github.io/hyakunin-isshu/hyakunin_ogp.png" />
 
@@ -21,42 +22,14 @@
 <meta name="twitter:description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。">
 <meta name="twitter:image" content="https://sjkzp.github.io/hyakunin-isshu/hyakunin_ogp.png" />
 
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261226">
 
-<!-- Google Analytics 4 -->
-<!-- 測定IDを取得したら G-XXXXXXXXXX を実際のIDに置き換えてください -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VKDQQ7HTJ0"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-VKDQQ7HTJ0');
-</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
 
-<!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1101812678335798"
-     crossorigin="anonymous"></script>
 
-<!-- 構造化データ（JSON-LD） -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "クイズで暗記【百人一首】",
-  "alternateName": "百人一首クイズ",
-  "url": "https://hyakunin-isshu.xyz/",
-  "description": "百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。初心者から上級者まで、自分のペースで学習できます。",
-  "publisher": {
-    "@type": "Organization",
-    "name": "クイズで暗記【百人一首】"
-  },
-  "inLanguage": "ja"
-}
-</script>
 </head>
 
 <body>
@@ -81,6 +54,10 @@
       <button class="btn-list" onclick="showList()">
         <span class="btn-icon">📜</span>
         <span>歌の一覧</span>
+      </button>
+      <button class="btn-cat-mode" id="cat-mode-toggle" onclick="toggleCatMode()" aria-pressed="false">
+        <span class="btn-icon">🐱</span>
+        <span id="cat-mode-toggle-label">猫モード：OFF</span>
       </button>
       <button class="btn-settings" onclick="showSettings()">
         <span class="btn-icon">⚙️</span>
@@ -309,6 +286,13 @@
     
     <div class="setting-item">
       <label>
+        <input type="checkbox" id="cat-mode-enabled">
+        🐱 猫モード（正解すると猫がダンス）
+      </label>
+    </div>
+    
+    <div class="setting-item">
+      <label>
         <input type="checkbox" id="auto-speak-enabled" checked>
         上の句を自動で読み上げる
       </label>
@@ -393,10 +377,20 @@
   </div>
 </div>
 
+<!-- 猫モード -->
+<img id="cat-corner" class="cat-corner hidden" src="cat-dance.webp" alt="" aria-hidden="true">
+<div id="cat-celebration" class="cat-celebration hidden" aria-hidden="true">
+  <div id="cat-confetti" class="cat-confetti"></div>
+  <div class="cat-celebration-inner">
+    <div id="cat-speech" class="cat-speech">やったー！</div>
+    <img class="cat-dance-img" src="cat-dance.webp" alt="">
+  </div>
+</div>
+
 <!-- 正解/不正解のフィードバック表示 -->
 <div id="feedback" class="feedback hidden"></div>
 
 <script src="data.js?v=20260127"></script>
-<script src="script.js?v=20260127"></script>
+<script src="script.js?v=20261226"></script>
 </body>
 </html>

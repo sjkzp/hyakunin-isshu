@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://hyakunin-isshu.xyz/sitemap.xml
+Disallow: /

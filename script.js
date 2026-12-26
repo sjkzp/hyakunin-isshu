@@ -15,6 +15,9 @@ let choiceCount = 3;
 let autoSpeakEnabled = true;
 let hintMode = 'toggle'; // 'toggle' or 'always'
 let quizCount = 10; // 出題件数
+let catModeEnabled = false; // 猫モード
+let catCelebrationTimer = null;
+let catPhraseIndex = 0;
 
 // フィードバック表示用のタイマーID
 let feedbackTimer = null;
@@ -87,12 +90,14 @@ window.addEventListener('load', () => {
   const autoSpeakCheckbox = document.getElementById('auto-speak-enabled');
   const hintModeSelect = document.getElementById('hint-mode');
   const quizCountSelect = document.getElementById('quiz-count');
+  const catModeCheckbox = document.getElementById('cat-mode-enabled');
   
   if (soundCheckbox) soundCheckbox.addEventListener('change', saveSettings);
   if (choiceSelect) choiceSelect.addEventListener('change', saveSettings);
   if (autoSpeakCheckbox) autoSpeakCheckbox.addEventListener('change', saveSettings);
   if (hintModeSelect) hintModeSelect.addEventListener('change', saveSettings);
   if (quizCountSelect) quizCountSelect.addEventListener('change', saveSettings);
+  if (catModeCheckbox) catModeCheckbox.addEventListener('change', saveSettings);
 });
 
 // 設定を読み込み
@@ -101,6 +106,7 @@ function loadSettings() {
   choiceCount = parseInt(localStorage.getItem('choice-count') || '3');
   autoSpeakEnabled = localStorage.getItem('auto-speak-enabled') !== 'false';
   hintMode = localStorage.getItem('hint-mode') || 'toggle';
+  catModeEnabled = localStorage.getItem('cat-mode-enabled') === 'true';
   
   // quizCountの読み込み（数値または"all"）
   const savedQuizCount = localStorage.getItem('quiz-count') || '10';
@@ -115,8 +121,11 @@ function loadSettings() {
   const autoSpeakCheckbox = document.getElementById('auto-speak-enabled');
   const hintModeSelect = document.getElementById('hint-mode');
   const quizCountSelect = document.getElementById('quiz-count');
+  const catModeCheckbox = document.getElementById('cat-mode-enabled');
   
   if (soundCheckbox) soundCheckbox.checked = soundEnabled;
+  if (catModeCheckbox) catModeCheckbox.checked = catModeEnabled;
+  updateCatModeUI();
   if (choiceSelect) choiceSelect.value = choiceCount;
   if (autoSpeakCheckbox) autoSpeakCheckbox.checked = autoSpeakEnabled;
   if (hintModeSelect) hintModeSelect.value = hintMode;
@@ -139,6 +148,8 @@ function saveSettings() {
   choiceCount = parseInt(document.getElementById('choice-count').value);
   autoSpeakEnabled = document.getElementById('auto-speak-enabled').checked;
   hintMode = document.getElementById('hint-mode').value;
+  const catModeCheckbox = document.getElementById('cat-mode-enabled');
+  if (catModeCheckbox) catModeEnabled = catModeCheckbox.checked;
   const quizCountValue = document.getElementById('quiz-count').value;
   quizCount = quizCountValue === 'all' ? 9999 : parseInt(quizCountValue);
   
@@ -147,6 +158,111 @@ function saveSettings() {
   localStorage.setItem('auto-speak-enabled', autoSpeakEnabled);
   localStorage.setItem('hint-mode', hintMode);
   localStorage.setItem('quiz-count', quizCount);
+  localStorage.setItem('cat-mode-enabled', catModeEnabled);
+  updateCatModeUI();
+}
+
+
+// ===== 猫モード =====
+function toggleCatMode() {
+  catModeEnabled = !catModeEnabled;
+  localStorage.setItem('cat-mode-enabled', catModeEnabled);
+  const catModeCheckbox = document.getElementById('cat-mode-enabled');
+  if (catModeCheckbox) catModeCheckbox.checked = catModeEnabled;
+  updateCatModeUI();
+  if (catModeEnabled) {
+    if (soundEnabled) playCatSound();
+    celebrateCat(1, '猫モード、はじまるよ！');
+  }
+}
+
+function updateCatModeUI() {
+  const toggle = document.getElementById('cat-mode-toggle');
+  const label = document.getElementById('cat-mode-toggle-label');
+  const corner = document.getElementById('cat-corner');
+  if (toggle) {
+    toggle.classList.toggle('is-on', catModeEnabled);
+    toggle.setAttribute('aria-pressed', String(catModeEnabled));
+  }
+  if (label) label.textContent = catModeEnabled ? '猫モード：ON' : '猫モード：OFF';
+  if (corner) corner.classList.toggle('hidden', !catModeEnabled);
+  document.body.classList.toggle('cat-mode-on', catModeEnabled);
+}
+
+function celebrateCat(currentCombo, message) {
+  const overlay = document.getElementById('cat-celebration');
+  const speech = document.getElementById('cat-speech');
+  const confetti = document.getElementById('cat-confetti');
+  if (!overlay || !speech || !confetti) return;
+
+  const phrases = ['やったー！', 'すごい！', 'にゃんとも正解！', 'その調子！', 'ぴょんぴょん！', '天才かも！'];
+  let text = message;
+  if (!text) {
+    if (currentCombo >= 10) text = currentCombo + '問連続！すごすぎ！';
+    else if (currentCombo >= 5) text = currentCombo + '問連続！にゃんばってる！';
+    else if (currentCombo >= 3) text = currentCombo + '問連続！いいぞー！';
+    else text = phrases[catPhraseIndex++ % phrases.length];
+  }
+  speech.textContent = text;
+
+  const level = currentCombo >= 10 ? 3 : currentCombo >= 5 ? 2 : currentCombo >= 3 ? 1 : 0;
+  overlay.dataset.level = String(level);
+
+  confetti.innerHTML = '';
+  const marks = ['★', '♥', '●', '🐾', '✿'];
+  const colors = ['#ff5d8f', '#ffb703', '#4cc9f0', '#80ed99', '#b388ff', '#ff8fab'];
+  const count = 26 + level * 18;
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'cat-confetti-piece';
+    piece.textContent = marks[i % marks.length];
+    piece.style.left = (Math.random() * 100) + '%';
+    piece.style.color = colors[i % colors.length];
+    piece.style.fontSize = (14 + Math.random() * 22) + 'px';
+    piece.style.animationDelay = (Math.random() * 0.35) + 's';
+    piece.style.animationDuration = (1.1 + Math.random() * 0.9) + 's';
+    piece.style.setProperty('--drift', ((Math.random() - 0.5) * 160) + 'px');
+    piece.style.setProperty('--spin', ((Math.random() - 0.5) * 540) + 'deg');
+    confetti.appendChild(piece);
+  }
+
+  if (catCelebrationTimer !== null) clearTimeout(catCelebrationTimer);
+  overlay.classList.remove('hidden');
+  overlay.classList.remove('is-dancing');
+  void overlay.offsetWidth; // アニメーションを最初から再生
+  overlay.classList.add('is-dancing');
+  if (soundEnabled) playCatSound(level);
+  catCelebrationTimer = setTimeout(() => {
+    overlay.classList.add('hidden');
+    overlay.classList.remove('is-dancing');
+    confetti.innerHTML = '';
+    catCelebrationTimer = null;
+  }, 1900 + level * 250);
+}
+
+function playCatSound(level = 0) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = level >= 2 ? [659.25, 783.99, 1046.5, 1318.5] : [659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + i * 0.09;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+  } catch (e) {
+    // 音が出なくても演出は続ける
+  }
 }
 
 // 出題件数の選択肢を更新
@@ -394,6 +510,7 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     
     showFeedback('⭕ 正解', 'correct');
     if (soundEnabled) playSound('correct');
+    if (catModeEnabled) celebrateCat(combo);
     
     // コンボが3以上の時は炎エフェクト
     if (combo >= 3) {
@@ -810,6 +927,10 @@ function showResult() {
   if (maxCombo > 0 && maxCombo === highScore) {
     document.getElementById('result-message').textContent = '🎉 最高記録を更新しました！';
   }
+
+  if (catModeEnabled && total > 0 && rate >= 80) {
+    setTimeout(() => celebrateCat(Math.max(combo, 5), 'すごーい！'), 450);
+  }
 }
 
 function speakKami() {
@@ -1005,6 +1126,7 @@ function resetAllData() {
       autoSpeakEnabled = true;
       hintMode = 'toggle';
       quizCount = 10;
+      catModeEnabled = false;
       
       // クイズ状態もリセット
       index = 0;
