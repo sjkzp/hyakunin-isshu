@@ -1549,7 +1549,7 @@ function showResult(fromQuit) {
 
 
 // もぐの声（録音済み音声。上の句/下の句を1ファイルに連結しオフセットで区切る）
-const VOICE_OFFSETS = {"kami": [0.0, 4.184, 8.28, 12.16, 16.474, 20.353, 23.668, 26.982, 30.905, 34.262, 37.576, 41.673, 44.9, 48.606, 52.572, 56.365, 59.896, 63.167, 67.264, 71.186, 74.631, 77.858, 81.085, 84.4, 87.627, 91.463, 94.907, 98.178, 102.275, 105.632, 108.903, 112.348, 115.618, 119.715, 122.986, 126.3, 129.657, 133.015, 136.199, 139.513, 143.001, 146.315, 149.499, 152.77, 156.084, 159.441, 162.712, 166.026, 170.166, 173.524, 176.751, 180.718, 183.901, 187.129, 190.225, 194.235, 197.332, 201.516, 204.699, 207.97, 212.241, 215.511, 218.782, 222.009, 225.975, 229.29, 232.647, 236.614, 240.667, 243.938, 248.034, 251.392, 255.402, 259.151, 262.465, 265.866, 269.702, 273.755, 276.765, 280.036, 283.176, 287.316, 290.717, 294.727, 298.085, 302.051, 305.496, 309.853, 313.211, 317.308, 320.665, 324.501, 328.033, 331.477, 334.879, 338.236, 341.42, 344.647, 347.961, 351.275], "shimo": [0.0, 2.879, 5.541, 8.464, 11.474, 14.353, 17.102, 19.982, 22.992, 25.741, 28.49, 31.456, 34.335, 37.041, 39.746, 42.626, 45.374, 48.08, 50.959, 53.839, 56.718, 59.597, 62.651, 65.617, 68.496, 71.202, 73.994, 76.743, 79.623, 82.415, 85.077, 87.869, 90.531, 93.454, 96.116, 98.735, 101.527, 104.276, 107.416, 109.948, 112.914, 115.489, 118.456, 121.248, 123.997, 126.703, 129.582, 132.505, 135.08, 138.481, 141.404, 144.109, 146.945, 149.738, 152.443, 155.236, 158.028, 160.951, 163.7, 166.579, 169.632, 172.729, 175.522, 178.314, 181.019, 183.899, 186.691, 189.527, 192.276, 194.895, 197.687, 200.653, 203.446, 206.412, 209.118, 211.867, 214.572, 217.843, 220.809, 223.819, 226.785, 229.708, 232.5, 235.423, 238.39, 241.269, 244.322, 247.028, 249.82, 252.743, 255.666, 258.371, 261.251, 264.043, 266.966, 269.976, 272.768, 275.691, 278.614, 281.841]};
+const VOICE_OFFSETS = {"kami": [0.0, 4.184, 8.28, 12.16, 16.474, 20.353, 23.668, 26.982, 30.905, 34.262, 37.576, 41.673, 44.9, 48.606, 51.876, 55.669, 59.2, 62.471, 66.568, 70.491, 73.935, 77.163, 80.39, 83.704, 86.931, 90.767, 94.212, 97.482, 101.579, 104.937, 108.207, 111.652, 114.923, 119.019, 122.29, 125.604, 128.962, 132.319, 135.503, 138.904, 142.392, 145.706, 148.89, 152.161, 155.475, 158.833, 162.103, 165.417, 169.558, 172.915, 176.143, 180.109, 183.293, 186.52, 189.617, 193.626, 196.723, 200.907, 204.091, 207.361, 211.632, 214.903, 218.173, 221.4, 225.367, 228.681, 232.039, 236.005, 240.058, 243.329, 247.426, 250.783, 254.793, 258.542, 261.856, 265.257, 269.093, 273.147, 276.156, 279.427, 282.567, 286.708, 290.109, 294.118, 297.476, 301.442, 304.887, 309.245, 312.646, 316.743, 320.1, 323.936, 327.468, 330.912, 334.313, 337.671, 340.855, 344.082, 347.396, 350.71], "shimo": [0.0, 2.879, 5.541, 8.464, 11.474, 14.353, 17.102, 19.982, 22.992, 25.741, 28.49, 31.456, 34.335, 37.041, 39.746, 42.626, 45.374, 48.08, 50.959, 53.839, 56.718, 59.597, 62.651, 65.617, 68.496, 71.202, 73.994, 76.743, 79.623, 82.415, 85.077, 87.869, 90.531, 93.454, 96.116, 98.735, 101.527, 104.276, 107.416, 109.948, 112.914, 115.489, 118.456, 121.248, 123.997, 126.703, 129.582, 132.505, 135.08, 138.481, 141.404, 144.109, 146.945, 149.738, 152.443, 155.236, 158.028, 160.951, 163.7, 166.579, 169.632, 172.729, 175.522, 178.314, 181.019, 183.899, 186.691, 189.527, 192.276, 194.895, 197.687, 200.653, 203.446, 206.412, 209.118, 211.867, 214.572, 217.843, 220.809, 223.819, 226.785, 229.708, 232.5, 235.423, 238.39, 241.269, 244.322, 247.028, 249.82, 252.743, 255.666, 258.371, 261.251, 264.043, 266.966, 269.976, 272.768, 275.691, 278.614, 281.841]};
 let voiceAudio = null, voiceStopTimer = null, voiceToken = 0;
 const voiceEls = {};
 function playVoiceSegment(kind, id) {
@@ -1811,7 +1811,7 @@ function resetAllData() {
 // 保存済みパターンをプルダウンに表示
 // デフォルトパターンを初期化
 function initializeDefaultPatterns() {
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   
   // デフォルトパターンが既に存在するかチェック
   const hasDefaultPatterns = patterns.some(p => p.isDefault);
@@ -1832,7 +1832,7 @@ function loadSavedPatterns() {
   select.innerHTML = '<option value="">保存済みパターンを選択</option>';
   
   // localStorageから保存済みパターンを取得
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   
   // プルダウンに追加
   patterns.forEach((pattern, index) => {
@@ -1851,7 +1851,7 @@ function loadSavedPatterns() {
 // 選択パターンを保存
 function savePattern() {
   // 既存のパターンを取得
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   
   // デフォルト名を生成（選択1、選択2...）
   let defaultName = '';
@@ -1924,7 +1924,7 @@ function loadPattern() {
   }
   
   // パターンを取得
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   const pattern = patterns[parseInt(selectedIndex)];
   
   if (!pattern) {
@@ -1971,7 +1971,7 @@ function renamePattern() {
   }
   
   // パターンを取得
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   const pattern = patterns[parseInt(selectedIndex)];
   
   if (!pattern) {
@@ -2035,7 +2035,7 @@ function deletePattern() {
   }
   
   // パターンを取得
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   const pattern = patterns[parseInt(selectedIndex)];
   
   if (!pattern) {
@@ -2071,8 +2071,24 @@ function deletePattern() {
 // 形式: HYAKU1-<base64url>（中身は 出題件数1byte + 100首ビットマスク13byte + 名前UTF-8）
 // ========================================
 
+
+// インジェクション対策: 外部由来の名前・コードを無害化
+function sanitizePatternName(name){
+  return String(name||'').replace(/[<>"'`\\\u0000-\u001f\u007f]/g,'').trim().slice(0,40)||'共有パターン';
+}
+function validSongIds(ids){
+  if(!Array.isArray(ids))return[];
+  return [...new Set(ids.map(Number).filter(id=>Number.isInteger(id)&&id>=1&&id<=100))];
+}
+function safePatterns(){
+  try{const p=JSON.parse(localStorage.getItem('hyakunin-patterns')||'[]');
+    if(!Array.isArray(p))return[];
+    return p.filter(x=>x&&typeof x==='object').map(x=>({...x,name:sanitizePatternName(x.name),selected:validSongIds(x.selected),quizCount:x.quizCount>=9999?9999:Math.min(Math.max(parseInt(x.quizCount)||10,1),100)}));
+  }catch(e){return[];}
+}
+
 function encodePatternCode(pattern) {
-  const nameBytes = new TextEncoder().encode(pattern.name || '共有パターン');
+  const nameBytes = new TextEncoder().encode(sanitizePatternName(pattern.name));
   const bytes = new Uint8Array(1 + 13 + nameBytes.length);
   bytes[0] = pattern.quizCount >= 9999 ? 255 : Math.min(pattern.quizCount || 10, 254);
   (pattern.selected || []).forEach(id => {
@@ -2086,31 +2102,31 @@ function encodePatternCode(pattern) {
 }
 
 function decodePatternCode(code) {
-  const cleaned = String(code || '').trim().replace(/\s+/g, '');
+  const cleaned = String(code || '').slice(0, 2000).trim().replace(/\s+/g, '');
   const match = cleaned.match(/HYAKU1-([A-Za-z0-9\-_]+)/i);
   if (!match) throw new Error('コードの形式が違います');
   let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
   while (b64.length % 4) b64 += '=';
   const bin = atob(b64);
-  if (bin.length < 14) throw new Error('コードが短すぎます');
+  if (bin.length < 14 || bin.length > 200) throw new Error('コードの長さが不正です');
   const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
   const selectedIds = [];
   for (let id = 1; id <= 100; id++) {
     if (bytes[1 + ((id - 1) >> 3)] & (1 << ((id - 1) & 7))) selectedIds.push(id);
   }
   if (selectedIds.length === 0) throw new Error('歌が1首も入っていません');
-  const name = new TextDecoder().decode(bytes.slice(14)).trim() || '共有パターン';
+  const name = sanitizePatternName(new TextDecoder().decode(bytes.slice(14)));
   return {
-    name: name.slice(0, 40),
+    name: name,
     selected: selectedIds,
-    quizCount: bytes[0] === 255 ? 9999 : bytes[0],
+    quizCount: bytes[0] === 255 ? 9999 : Math.min(Math.max(bytes[0] || 10, 1), 100),
     timestamp: new Date().toISOString()
   };
 }
 
 async function sharePatternCode() {
   const select = document.getElementById('pattern-select');
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   let pattern = select && select.value !== '' ? patterns[parseInt(select.value)] : null;
   if (!pattern) {
     if (selected.length === 0) {
@@ -2142,7 +2158,7 @@ function importPatternCode() {
     alert('コードを読み取れませんでした。コード全体がコピーできているか確認してください。');
     return;
   }
-  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const patterns = safePatterns();
   const existingIndex = patterns.findIndex(p => p.name === pattern.name && !p.isDefault);
   let index;
   if (existingIndex >= 0) {
