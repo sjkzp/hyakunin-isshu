@@ -716,10 +716,10 @@ function updateCatPointsUI() {
   if (gachaBtn) {
     const [lo,hi]=seriesRange(); const complete = getOwnedCatCards().filter(n=>n>=lo&&n<=hi).length >= 100;
     gachaBtn.disabled = complete || pt < CAT_GACHA_COST;
-    gachaBtn.textContent = complete ? '🏆 第'+(catGachaSeries===2?'二':'一')+'弾コンプリート！' : '🎰 第'+(catGachaSeries===2?'二':'一')+'弾ガチャを回す（50 pt）';
+    gachaBtn.textContent = complete ? '🏆 第'+(catGachaSeries===2?'二':'一')+'弾コンプリート！' : '🎰 第'+(catGachaSeries===2?'二':'一')+'弾ガチャ（50pt）';
   }
   const count = document.getElementById('cat-card-count');
-  if (count){const [lo,hi]=seriesRange();count.textContent='（第'+(catGachaSeries===2?'二':'一')+'弾 '+getOwnedCatCards().filter(n=>n>=lo&&n<=hi).length+' / 100・ぜんぶで '+getOwnedCatCards().length+' / 200）';}
+  if (count){const [lo,hi]=seriesRange();count.textContent='（第'+(catGachaSeries===2?'二':'一')+'弾 '+getOwnedCatCards().filter(n=>n>=lo&&n<=hi).length+' / 100 ・ 全 '+getOwnedCatCards().length+' / 200）';}
 }
 function awardCatPoints(n) {
   localStorage.setItem('cat-points', String(getCatPoints() + n));

@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。">
 <meta name="twitter:image" content="https://sjkzp.github.io/hyakunin-isshu/hyakunin_ogp.png" />
 
-<link rel="stylesheet" href="style.css?v=20261226-38">
+<link rel="stylesheet" href="style.css?v=20261226-40">
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -256,7 +256,7 @@
 <div id="list-screen" class="screen hidden">
   <div class="list-content">
     <h2 class="section-title">📜 百首一覧</h2>
-    <p class="list-instruction">出題する歌を選択してください</p>
+    <p class="list-instruction">出題する歌を選択</p>
     
     <div class="list-actions">
       <button class="btn-secondary" onclick="selectAll()">全て選択</button>
@@ -303,14 +303,14 @@
     <div class="setting-item">
       <label>
         <input type="checkbox" id="cat-mode-enabled">
-        🐱 猫モード（衣装10種のダンス＆音楽＋BGM）
+        🐱 猫モード（ダンス＆音楽）
       </label>
     </div>
     
     <div class="setting-item">
       <label>
         <input type="checkbox" id="auto-speak-enabled" checked>
-        上の句を自動で読み上げる
+        上の句を自動読み上げ
       </label>
     </div>
     
@@ -411,7 +411,7 @@
 <div id="feedback" class="feedback hidden"></div>
 
 <script src="data.js?v=20260127"></script>
-<script src="script.js?v=20261226-38"></script>
+<script src="script.js?v=20261226-40"></script>
 <div id="cat-card-modal" class="cat-card-modal hidden" role="dialog" aria-label="猫カード">
   <div class="cat-card-panel">
     <div class="cat-card-head">
@@ -419,12 +419,12 @@
       <div class="cat-card-pt" id="cat-card-pt">100 pt</div>
       <button class="cat-card-close" onclick="closeCatCards()" aria-label="閉じる">✕</button>
     </div>
-    <p class="cat-card-help">1問正解で10pt。50ptでガチャを回して集めよう。第一弾・第二弾あわせて全200種類。</p>
+    <p class="cat-card-help">正解で10pt ・ ガチャ50pt ・ 全200種</p>
     <div class="cat-series-tabs">
       <button data-series="1" class="is-active" onclick="setCatGachaSeries(1)">第一弾</button>
       <button data-series="2" onclick="setCatGachaSeries(2)">第二弾</button>
     </div>
-    <button id="cat-gacha-btn" class="cat-gacha-btn" onclick="spinCatGacha()">🎰 ガチャを回す（50 pt）</button>
+    <button id="cat-gacha-btn" class="cat-gacha-btn" onclick="spinCatGacha()">🎰 ガチャ（50pt）</button>
     <div class="cat-card-filters">
       <button data-filter="all" class="is-active" onclick="setCatCardFilter('all')">全部</button>
       <button data-filter="owned" onclick="setCatCardFilter('owned')">持ってる</button>
