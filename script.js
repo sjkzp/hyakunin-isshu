@@ -460,13 +460,13 @@ function celebrateCat(currentCombo, message) {
   const danceImg = overlay.querySelector('.cat-dance-img');
   const cornerImg = document.getElementById('cat-corner');
   const ownedCards = (typeof getOwnedCatCards === 'function') ? getOwnedCatCards() : [];
+  let appearedCard = null;
   if (ownedCards.length > 0) {
     const cardNo = ownedCards[Math.floor(Math.random() * ownedCards.length)];
     const card = CAT_CARDS[cardNo - 1];
     setCatArt(danceImg, 'cat-cards-sheet.webp', cardNo);
     if(!applyFavoriteCat())setCatArt(cornerImg, 'cat-cards-sheet.webp', cardNo);
-    const labelEl = document.getElementById('cat-dance-label');
-    if (labelEl && card) labelEl.textContent = '🃏 ' + card.name + '登場！';
+    appearedCard = card;
   } else {
     setCatArt(danceImg, 'cat-' + dance.id + '.webp');
     if(!applyFavoriteCat())setCatArt(cornerImg, 'cat-' + dance.id + '.webp');
@@ -481,7 +481,7 @@ function celebrateCat(currentCombo, message) {
     else text = phrases[catPhraseIndex++ % phrases.length];
   }
   speech.textContent = text;
-  if (label) label.textContent = dance.icon + ' ' + dance.name + 'にゃん！';
+  if (label) label.textContent = appearedCard ? '🃏 ' + appearedCard.name + '登場！' : dance.icon + ' ' + dance.name + 'にゃん！';
   if (banner) {
     banner.textContent = currentCombo >= 10 ? '🔥 ' + currentCombo + ' COMBO!! 🔥'
       : currentCombo >= 5 ? '⭐ ' + currentCombo + ' COMBO! ⭐'
