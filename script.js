@@ -1038,6 +1038,7 @@ function showQuiz() {
   
   // カード番号を表示
   document.getElementById("card-number").textContent = `第${q.id}首`;
+  const pc=document.getElementById("perfect-challenge"); if(pc) pc.classList.toggle("hidden", !isPerfectSong(q.id));
   
   // 漢字とルビを表示
   const kamiElement = document.getElementById("kami");
@@ -1375,7 +1376,7 @@ function showList() {
         <label class="list-label">
           <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelect(${x.id}, this.checked)">
           <span class="list-number">${x.id}.</span>
-          <span class="list-text">${x.kanji}</span>
+          <span class="list-text">${x.kanji}</span>${isPerfectSong(x.id) ? '<span class="perfect-badge">完璧</span>' : ''}
         </label>
         <button class="detail-btn" onclick="showWakaDetail(${x.id})">詳細</button>
       `;

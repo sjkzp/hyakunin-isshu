@@ -3156,3 +3156,6 @@ body.cat-big-showing .cat-corner{opacity:0;visibility:hidden}
 body:not(.cat-mode-on) .result-review-row{border-color:#e3d5c3}
 body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .list-item.is-perfect,.result-review-row.is-perfect{background:#dff3df!important;border-color:#8fce8f!important}
+.perfect-badge{margin-left:8px;padding:2px 10px;border-radius:999px;background:#43a047;color:#fff;font-size:.8rem;font-weight:800;white-space:nowrap}
+.perfect-challenge{display:inline-block;margin:4px auto 0;padding:4px 16px;border-radius:999px;background:linear-gradient(135deg,#66bb6a,#2e7d32);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(46,125,50,.35)}
+.perfect-challenge.hidden{display:none}
