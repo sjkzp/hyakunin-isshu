@@ -3141,3 +3141,5 @@ body.cat-mode-on .category-deselect-btn{
 .list-footer-buttons,.list-share-buttons{width:min(340px,100%);margin-left:auto;margin-right:auto;box-sizing:border-box}
 .list-footer-buttons .btn-save-pattern,.list-share-buttons .btn-pattern-share,.list-footer-buttons .btn-back{width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:56px;padding:14px 20px;font-size:1.08rem;border-radius:999px;white-space:nowrap}
 body.cat-big-showing .cat-corner{opacity:0;visibility:hidden}
+.gacha-rarity{animation:catDetailPopIn .45s cubic-bezier(.2,1.8,.4,1) both;white-space:nowrap;font-size:clamp(1rem,5vw,1.35rem);max-width:92vw}
+.gacha-name{max-width:92vw}
