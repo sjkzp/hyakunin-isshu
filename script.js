@@ -427,9 +427,11 @@ function showCatOverlay(overlay, duration) {
   overlay.classList.remove('is-dancing');
   void overlay.offsetWidth;
   overlay.classList.add('is-dancing');
+  document.body.classList.add('cat-big-showing');
   catCelebrationTimer = setTimeout(() => {
     overlay.classList.add('hidden');
     overlay.classList.remove('is-dancing');
+    document.body.classList.remove('cat-big-showing');
     document.body.classList.remove('cat-shake');
     catCelebrationTimer = null;
   }, duration);
@@ -1503,7 +1505,7 @@ function showWakaDetail(id) {
 }
 
 
-function stopCatCelebration(){const o=document.getElementById('cat-celebration');if(o){o.classList.add('hidden');o.classList.remove('is-dancing');}if(typeof stopCatMusic==='function')stopCatMusic();if(voiceAudio)voiceAudio.pause();if('speechSynthesis' in window)speechSynthesis.cancel();}
+function stopCatCelebration(){const o=document.getElementById('cat-celebration');if(o){o.classList.add('hidden');o.classList.remove('is-dancing');document.body.classList.remove('cat-big-showing');}if(typeof stopCatMusic==='function')stopCatMusic();if(voiceAudio)voiceAudio.pause();if('speechSynthesis' in window)speechSynthesis.cancel();}
 function backToTitle() {
   stopCatCelebration();
   // クイズ状態を完全にリセット（次回のstartGameで正常動作するように）
