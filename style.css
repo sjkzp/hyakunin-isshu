@@ -3167,3 +3167,10 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .perfect-check{display:flex;align-items:center;gap:5px;margin-left:auto;padding:6px 10px;border-radius:999px;background:#e8f5e9;color:#2e7d32;font-weight:800;white-space:nowrap;cursor:pointer}
 .perfect-check input{width:22px;height:22px;accent-color:#43a047}
 .list-item .detail-btn{margin-left:8px}
+.list-item{flex-wrap:wrap}
+.list-label{flex:1 1 220px;min-width:0}
+.list-text{min-width:0;word-break:normal}
+@media (max-width:640px){
+  .list-label{flex:1 1 100%}
+  .perfect-check{margin-left:auto}
+}
