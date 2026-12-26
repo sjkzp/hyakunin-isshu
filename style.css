@@ -3143,3 +3143,15 @@ body.cat-mode-on .category-deselect-btn{
 body.cat-big-showing .cat-corner{opacity:0;visibility:hidden}
 .gacha-rarity{animation:catDetailPopIn .45s cubic-bezier(.2,1.8,.4,1) both;white-space:nowrap;font-size:clamp(1rem,5vw,1.35rem);max-width:92vw}
 .gacha-name{max-width:92vw}
+.result-review{margin:18px 0;text-align:left}
+.result-review h3{margin:0 0 4px;font-size:1.05rem}
+.result-review-note{margin:0 0 10px;font-size:.85rem;opacity:.75}
+.result-review-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:#fff;border:1.5px solid #f3d3dd;border-radius:14px;cursor:pointer}
+.result-review-row.is-wrong{border-color:#d7dee8;background:#f7f9fc}
+.result-review-mark{flex:0 0 auto}
+.result-review-text{flex:1;line-height:1.6}
+.result-review-check{flex:0 0 auto;display:flex;align-items:center;gap:5px;font-weight:800;color:#c2185b;white-space:nowrap}
+.result-review-check input{width:24px;height:24px;accent-color:#e85d8a}
+.pt-toast.is-minus{background:#607d8b}
+body:not(.cat-mode-on) .result-review-row{border-color:#e3d5c3}
+body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}

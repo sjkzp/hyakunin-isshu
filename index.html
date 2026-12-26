@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。">
 <meta name="twitter:image" content="https://sjkzp.github.io/hyakunin-isshu/hyakunin_ogp.png" />
 
-<link rel="stylesheet" href="style.css?v=20261226-48">
+<link rel="stylesheet" href="style.css?v=20261226-49">
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -382,6 +382,11 @@
       <p class="result-message" id="result-message"></p>
     </div>
     
+    <div class="result-review">
+      <h3>今回の問題</h3>
+      <p class="result-review-note">完璧に覚えたらチェック。正解 +30pt・不正解 -10pt</p>
+      <div id="result-review-list"></div>
+    </div>
     <div class="result-buttons">
       <button class="btn-retry" onclick="startGame()">もう一度</button>
       <button class="btn-back" onclick="backToTitle()">タイトルへ</button>
@@ -407,7 +412,7 @@
 <div id="feedback" class="feedback hidden"></div>
 
 <script src="data.js?v=20260127"></script>
-<script src="script.js?v=20261226-48"></script>
+<script src="script.js?v=20261226-49"></script>
 <div id="cat-card-modal" class="cat-card-modal hidden" role="dialog" aria-label="猫カード">
   <div class="cat-card-panel">
     <div class="cat-card-head">

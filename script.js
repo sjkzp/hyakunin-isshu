@@ -30,6 +30,7 @@ let feedbackTimer = null;
 
 // 現在の問題で既に不正解したかどうか
 let hasWrongAnswerInCurrentQuestion = false;
+let quizResults = []; // {id, correct} 出題順
 
 // 選択パターン保存ボタンの有効化用
 let initialSelected = [...selected]; // 初期選択状態を保存
@@ -723,12 +724,16 @@ function updateCatPointsUI() {
   const count = document.getElementById('cat-card-count');
   if (count){const [lo,hi]=seriesRange();count.textContent='（第'+(catGachaSeries===2?'二':'一')+'弾 '+getOwnedCatCards().filter(n=>n>=lo&&n<=hi).length+' / 100 ・ 全 '+getOwnedCatCards().length+' / 200）';}
 }
+function getPerfectSongs(){try{const a=JSON.parse(localStorage.getItem('hyakunin-perfect')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)&&n>=1&&n<=100):[]}catch(e){return[]}}
+function isPerfectSong(id){return getPerfectSongs().includes(id)}
+function togglePerfectSong(id,on){const set=new Set(getPerfectSongs());if(on)set.add(id);else set.delete(id);localStorage.setItem('hyakunin-perfect',JSON.stringify([...set].sort((a,b)=>a-b)))}
 function awardCatPoints(n) {
-  localStorage.setItem('cat-points', String(getCatPoints() + n));
+  localStorage.setItem('cat-points', String(Math.max(0, getCatPoints() + n)));
   updateCatPointsUI();
   const toast = document.createElement('div');
   toast.className = 'pt-toast';
-  toast.textContent = '+' + n + ' pt';
+  toast.textContent = (n >= 0 ? '+' : '') + n + ' pt';
+  if (n < 0) toast.classList.add('is-minus');
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 1400);
 }
@@ -974,6 +979,7 @@ function startGame() {
   combo = 0;
   maxCombo = 0;
   currentQuiz = [];
+  quizResults = [];
   hasWrongAnswerInCurrentQuestion = false;
   
   // チェックされた歌だけ抽出（0首の場合は全100首を対象）
@@ -1132,7 +1138,8 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     // 一度も不正解していない場合のみ正解数をカウント
     if (!hasWrongAnswerInCurrentQuestion) {
       correct++;
-      awardCatPoints(10);
+      quizResults.push({id:q.id, correct:true});
+      awardCatPoints(isPerfectSong(q.id) ? 30 : 10);
       combo++;
       if (combo > maxCombo) maxCombo = combo;
     } else {
@@ -1168,6 +1175,8 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     // 不正解カウントは1問につき1回のみ
     if (!hasWrongAnswerInCurrentQuestion) {
       wrong++;
+      quizResults.push({id:q.id, correct:false});
+      if (isPerfectSong(q.id)) awardCatPoints(-10);
       hasWrongAnswerInCurrentQuestion = true;
     }
     const prevCombo = combo;
@@ -1526,6 +1535,27 @@ function quitGame() {
   }
 }
 
+function renderResultReview(){
+  const list=document.getElementById('result-review-list');
+  if(!list)return;
+  list.innerHTML='';
+  quizResults.forEach(r=>{
+    const q=hyaku.find(x=>x.id===r.id);
+    if(!q)return;
+    const row=document.createElement('label');
+    row.className='result-review-row'+(r.correct?' is-correct':' is-wrong');
+    const mark=document.createElement('span');mark.className='result-review-mark';mark.textContent=r.correct?'⭕':'❌';
+    const text=document.createElement('span');text.className='result-review-text';
+    text.textContent='第'+q.id+'首 '+q.kanji+' ／ '+q.shimo;
+    const checkWrap=document.createElement('span');checkWrap.className='result-review-check';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=isPerfectSong(q.id);
+    cb.addEventListener('change',()=>togglePerfectSong(q.id,cb.checked));
+    checkWrap.appendChild(cb);checkWrap.appendChild(document.createTextNode('完璧'));
+    row.appendChild(mark);row.appendChild(text);row.appendChild(checkWrap);
+    list.appendChild(row);
+  });
+  if(!quizResults.length)list.textContent='出題された問題はありません';
+}
 function showResult(fromQuit) {
   document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
   document.getElementById("result-screen").classList.remove("hidden");
@@ -1556,6 +1586,7 @@ function showResult(fromQuit) {
     document.getElementById('result-message').textContent = '🎉 最高記録を更新しました！';
   }
 
+  renderResultReview();
   if (!fromQuit && catModeEnabled && total > 0 && rate >= 80) {
     setTimeout(() => celebrateCat(Math.max(combo, 5), 'すごーい！'), 450);
   }
