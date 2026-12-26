@@ -22,7 +22,7 @@
 <meta name="twitter:description" content="百人一首を楽しく暗記できる無料クイズアプリ。上の句から下の句を答える形式で、音声読み上げ機能付き。">
 <meta name="twitter:image" content="https://sjkzp.github.io/hyakunin-isshu/hyakunin_ogp.png" />
 
-<link rel="stylesheet" href="style.css?v=20261226-11">
+<link rel="stylesheet" href="style.css?v=20261226-12">
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +62,7 @@
       <button class="btn-cat-cards" onclick="openCatCards()">
         <span class="btn-icon">🃏</span>
         <span>猫カード</span>
-        <span class="pt-badge" id="pt-badge">0 pt</span>
+        <span class="pt-badge" id="pt-badge">100 pt</span>
       </button>
       <button class="btn-settings" onclick="showSettings()">
         <span class="btn-icon">⚙️</span>
@@ -402,15 +402,16 @@
 <div id="feedback" class="feedback hidden"></div>
 
 <script src="data.js?v=20260127"></script>
-<script src="script.js?v=20261226-11"></script>
+<script src="script.js?v=20261226-12"></script>
 <div id="cat-card-modal" class="cat-card-modal hidden" role="dialog" aria-label="猫カード">
   <div class="cat-card-panel">
     <div class="cat-card-head">
       <h2>🃏 猫カード <span id="cat-card-count"></span></h2>
-      <div class="cat-card-pt" id="cat-card-pt">0 pt</div>
+      <div class="cat-card-pt" id="cat-card-pt">100 pt</div>
       <button class="cat-card-close" onclick="closeCatCards()" aria-label="閉じる">✕</button>
     </div>
-    <p class="cat-card-help">1問正解で10pt。全100種類、ptで買えるよ。</p>
+    <p class="cat-card-help">1問正解で10pt。50ptでガチャを回して全100種類を集めよう。</p>
+    <button id="cat-gacha-btn" class="cat-gacha-btn" onclick="spinCatGacha()">🎰 ガチャを回す（50 pt）</button>
     <div class="cat-card-filters">
       <button data-filter="all" class="is-active" onclick="setCatCardFilter('all')">全部</button>
       <button data-filter="owned" onclick="setCatCardFilter('owned')">持ってる</button>

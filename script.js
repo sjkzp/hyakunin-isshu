@@ -680,7 +680,12 @@ function catCardSpriteStyle(no) {
 }
 let catCardFilter = 'all';
 
-function getCatPoints() { return parseInt(localStorage.getItem('cat-points') || '0', 10) || 0; }
+const CAT_GACHA_COST = 50;
+function getCatPoints() {
+  const raw = localStorage.getItem('cat-points');
+  if (raw === null) { localStorage.setItem('cat-points', '100'); return 100; }
+  return parseInt(raw, 10) || 0;
+}
 function getOwnedCatCards() {
   try {
     const raw = JSON.parse(localStorage.getItem('cat-cards-owned') || '[]');
@@ -699,6 +704,12 @@ function updateCatPointsUI() {
   if (badge) badge.textContent = pt + ' pt';
   const head = document.getElementById('cat-card-pt');
   if (head) head.textContent = pt + ' pt';
+  const gachaBtn = document.getElementById('cat-gacha-btn');
+  if (gachaBtn) {
+    const complete = getOwnedCatCards().length >= 100;
+    gachaBtn.disabled = complete || pt < CAT_GACHA_COST;
+    gachaBtn.textContent = complete ? '🏆 コンプリート！' : '🎰 ガチャを回す（50 pt）';
+  }
   const count = document.getElementById('cat-card-count');
   if (count) count.textContent = '（' + getOwnedCatCards().length + ' / 100）';
 }
@@ -716,7 +727,7 @@ function catCardHTML(card, owned) {
     '<div class="cat-card-no">No.' + String(card.no).padStart(3, '0') + '</div>' +
     '<div class="cat-card-icon">' + card.icon + '</div>' +
     '<div class="cat-card-art" style="' + catCardSpriteStyle(card.no) + '"></div>' +
-    '<div class="cat-card-name">' + card.name + '</div>' +
+    '<div class="cat-card-name">' + (owned ? card.name : '？？？') + '</div>' +
     '<div class="cat-card-stars">' + '★'.repeat(card.rarity) + '</div></div>';
 }
 function renderCatCards() {
@@ -733,30 +744,34 @@ function renderCatCards() {
     wrap.className = 'cat-card-wrap';
     wrap.innerHTML = catCardHTML(card, has);
     wrap.querySelector('.cat-card').addEventListener('click', () => showCatCardDetail(card, has));
-    const btn = document.createElement('button');
-    btn.className = 'cat-card-buy';
-    if (has) { btn.textContent = '持ってる'; btn.disabled = true; }
-    else {
-      btn.textContent = card.price + ' ptで買う';
-      btn.disabled = pt < card.price;
-      btn.addEventListener('click', () => buyCatCard(card));
-    }
-    wrap.appendChild(btn);
     grid.appendChild(wrap);
   });
   updateCatPointsUI();
 }
-function buyCatCard(card) {
+function spinCatGacha() {
   const owned = getOwnedCatCards();
-  if (owned.includes(card.id)) return;
+  const pool = CAT_CARDS.filter(c => !owned.includes(c.id));
+  if (pool.length === 0) { alert('100種類ぜんぶ集めたよ！'); return; }
   const pt = getCatPoints();
-  if (pt < card.price) { alert('ptが足りないよ。あと' + (card.price - pt) + 'pt'); return; }
-  localStorage.setItem('cat-points', String(pt - card.price));
+  if (pt < CAT_GACHA_COST) { alert('ptが足りないよ。あと' + (CAT_GACHA_COST - pt) + 'pt。正解してためよう！'); return; }
+  localStorage.setItem('cat-points', String(pt - CAT_GACHA_COST));
+  const weights = [0, 50, 30, 12, 6, 2];
+  let total = pool.reduce((sum, c) => sum + weights[c.rarity], 0);
+  let r = Math.random() * total, card = pool[0];
+  for (const c of pool) { r -= weights[c.rarity]; if (r <= 0) { card = c; break; } }
   owned.push(card.id);
   localStorage.setItem('cat-cards-owned', JSON.stringify(owned));
   renderCatCards();
-  showCatCardDetail(card, true, true);
-  if (catModeEnabled) celebrateCat(1, '「' + card.name + '」ゲット！');
+  const detail = document.getElementById('cat-card-detail');
+  if (detail) {
+    detail.innerHTML = '<div class="cat-card-detail-inner"><div class="cat-gacha-capsule">🎰</div><div class="cat-card-got">ガチャガチャ…</div></div>';
+    detail.classList.remove('hidden');
+  }
+  if (typeof playCatTone === 'function') { playCatTone(660, 0, .12, 'triangle', .12); playCatTone(880, .12, .12, 'triangle', .12); playCatTone(1180, .24, .2, 'triangle', .12); }
+  setTimeout(() => {
+    showCatCardDetail(card, true, true);
+    if (catModeEnabled) celebrateCat(card.rarity >= 4 ? 3 : 1, '「' + card.name + '」ゲット！');
+  }, 900);
 }
 function showCatCardDetail(card, owned, justBought) {
   const detail = document.getElementById('cat-card-detail');
