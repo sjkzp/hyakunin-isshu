@@ -549,18 +549,37 @@ const CAT_BGM_MELODY = [
   14,-1,16,-1,19,-1,16,-1, 12,-1,-1,-1,-1,-1,-1,-1,
 ];
 
-function startCatBgm() {
-  if (!catModeEnabled || !soundEnabled || catBgm) return;
+function unlockCatAudio() {
   const ctx = getCatAudio();
-  if (!ctx) return;
+  if (!ctx) return null;
+  if (ctx.state !== 'running') {
+    const p = ctx.resume();
+    if (p && p.then) p.then(() => { if (catBgm) catBgm.nextTime = Math.max(catBgm.nextTime, ctx.currentTime + 0.05); }).catch(() => {});
+  }
+  try {
+    const buf = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch (e) {}
+  return ctx;
+}
+
+function startCatBgm() {
+  if (!catModeEnabled || !soundEnabled) return;
+  const ctx = unlockCatAudio();
+  if (!ctx || catBgm) return;
   const gain = ctx.createGain();
   gain.gain.value = 0.0001;
-  gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.8);
+  gain.gain.exponentialRampToValueAtTime(0.95, ctx.currentTime + 0.8);
   gain.connect(ctx.destination);
   catBgm = { gain: gain, step: 0, nextTime: ctx.currentTime + 0.1, timer: null };
   const stepDur = 60 / 112 / 4;
   const schedule = () => {
     if (!catBgm) return;
+    if (ctx.state !== 'running') { catBgm.nextTime = ctx.currentTime + 0.1; return; }
+    if (catBgm.nextTime < ctx.currentTime) catBgm.nextTime = ctx.currentTime + 0.05;
     while (catBgm.nextTime < ctx.currentTime + 0.45) {
       const step = catBgm.step;
       const t = catBgm.nextTime;
@@ -570,11 +589,11 @@ function startCatBgm() {
       if (s16 % 4 === 0) catTone(ctx, gain, 130, t, 0.14, 'sine', 0.16, 55);
       if (s16 === 4 || s16 === 12) catNoise(ctx, gain, t, 0.09, 0.05, 2200, 'bandpass');
       if (s16 % 2 === 1) catNoise(ctx, gain, t, 0.03, 0.025, 9000);
-      if (s16 % 4 === 0) catTone(ctx, gain, midiFreq(root), t, stepDur * 3.4, 'triangle', 0.10);
+      if (s16 % 4 === 0) catTone(ctx, gain, midiFreq(root), t, stepDur * 3.4, 'triangle', 0.16);
       if (s16 === 8) catTone(ctx, gain, midiFreq(root + 7), t, stepDur * 3.4, 'triangle', 0.08);
       if (s16 % 4 === 2) [0, 4, 7].forEach(n => catTone(ctx, gain, midiFreq(root + 12 + n), t, stepDur * 1.7, 'triangle', 0.028));
       const mel = CAT_BGM_MELODY[step % 64];
-      if (mel >= 0) catTone(ctx, gain, midiFreq(60 + mel), t, stepDur * 2.1, 'sine', 0.075);
+      if (mel >= 0) catTone(ctx, gain, midiFreq(60 + mel), t, stepDur * 2.1, 'sine', 0.13);
       catBgm.step++;
       catBgm.nextTime += stepDur;
     }
@@ -602,14 +621,16 @@ function duckCatBgm(durationMs) {
   const t = catAudioCtx.currentTime;
   const gain = catBgm.gain.gain;
   gain.cancelScheduledValues(t);
-  gain.setTargetAtTime(0.10, t, 0.08);
-  gain.setTargetAtTime(0.5, t + durationMs / 1000, 0.25);
+  gain.setTargetAtTime(0.18, t, 0.08);
+  gain.setTargetAtTime(0.95, t + durationMs / 1000, 0.25);
 }
 
 // ブラウザの自動再生制限対策: 最初の操作でBGM開始
-document.addEventListener('pointerdown', () => {
-  if (catModeEnabled && soundEnabled) { preloadCatCostumes(); startCatBgm(); }
-}, { passive: true });
+['pointerdown', 'touchend', 'click'].forEach(ev => {
+  document.addEventListener(ev, () => {
+    if (catModeEnabled && soundEnabled) { preloadCatCostumes(); unlockCatAudio(); startCatBgm(); }
+  }, { passive: true });
+});
 
 // 出題件数の選択肢を更新
 function updateQuizCountOptions() {

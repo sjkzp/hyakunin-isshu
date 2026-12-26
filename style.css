@@ -2359,3 +2359,48 @@ body.cat-shake { animation: catScreenShake 0.45s ease-in-out 3; }
   animation: catSpeechWiggle var(--cat-beat, 0.9s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
 }
 .cat-corner { transition: opacity 0.3s ease; }
+
+/* まおくん風ぬるぬる: ゼリー状の伸縮＋重心移動の重ねがけ */
+.cat-celebration.is-dancing .cat-dance-img {
+  transform-origin: 50% 92%;
+  animation-name: catJelly;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+}
+.cat-celebration.is-dancing[data-dance="robot"] .cat-dance-img { animation-name: catRobot; }
+@keyframes catJelly {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1.04, 0.94) skewX(0deg); }
+  12%  { transform: translate(-4%, -3.5%) rotate(-4deg) scale(0.96, 1.05) skewX(-2.5deg); }
+  25%  { transform: translate(-6.5%, -6%) rotate(-6deg) scale(0.94, 1.08) skewX(-3.5deg); }
+  37%  { transform: translate(-3%, -2%) rotate(-2deg) scale(1.02, 0.97) skewX(-1deg); }
+  50%  { transform: translate(0, 0.5%) rotate(0deg) scale(1.06, 0.92) skewX(0deg); }
+  62%  { transform: translate(4%, -3.5%) rotate(4deg) scale(0.96, 1.05) skewX(2.5deg); }
+  75%  { transform: translate(6.5%, -6%) rotate(6deg) scale(0.94, 1.08) skewX(3.5deg); }
+  87%  { transform: translate(3%, -2%) rotate(2deg) scale(1.02, 0.97) skewX(1deg); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1.04, 0.94) skewX(0deg); }
+}
+.cat-celebration.is-dancing[data-dance="ballet"] .cat-dance-img,
+.cat-celebration.is-dancing[data-dance="tango"] .cat-dance-img,
+.cat-celebration.is-dancing[data-dance="hula"] .cat-dance-img {
+  animation-name: catJellySlow;
+}
+@keyframes catJellySlow {
+  0%   { transform: translate(-5%, 0) rotate(-5deg) scale(0.97, 1.04) skewX(-3deg); }
+  25%  { transform: translate(0, -4.5%) rotate(0deg) scale(1.03, 0.96) skewX(0deg); }
+  50%  { transform: translate(5%, 0) rotate(5deg) scale(0.97, 1.04) skewX(3deg); }
+  75%  { transform: translate(0, -4.5%) rotate(0deg) scale(1.03, 0.96) skewX(0deg); }
+  100% { transform: translate(-5%, 0) rotate(-5deg) scale(0.97, 1.04) skewX(-3deg); }
+}
+.cat-celebration.is-dancing .cat-celebration-inner {
+  animation: catPopIn 0.38s cubic-bezier(0.2, 1.6, 0.4, 1) both, catInnerSway calc(var(--cat-beat, 0.9s) * 0.5) cubic-bezier(0.37, 0, 0.63, 1) 0.38s infinite alternate;
+}
+@keyframes catInnerSway {
+  from { transform: translateX(-50%) translateY(2px) scale(1.015, 0.985); }
+  to { transform: translateX(-50%) translateY(-9px) scale(0.985, 1.02); }
+}
+.cat-corner { animation: catCornerJelly 1.15s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-origin: 50% 92%; }
+@keyframes catCornerJelly {
+  0%, 100% { transform: translateY(0) rotate(-2.5deg) scale(1.05, 0.94); }
+  30% { transform: translateY(-7px) rotate(0deg) scale(0.95, 1.06); }
+  55% { transform: translateY(0) rotate(2.5deg) scale(1.05, 0.94); }
+  80% { transform: translateY(-7px) rotate(0deg) scale(0.95, 1.06); }
+}
