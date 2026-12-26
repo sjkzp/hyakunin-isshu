@@ -698,9 +698,8 @@ function getOwnedCatCards() {
       localStorage.setItem('cat-cards-owned', JSON.stringify(migrated));
       return migrated;
     }
-    // 猫種カード(No.001-010)はデフォルト解放
-    return [...new Set([...nums.filter(n=>n>=1&&n<=100),1,2,3,4,5,6,7,8,9,10])];
-  } catch (e) { return [1,2,3,4,5,6,7,8,9,10]; }
+    return nums.filter(n=>n>=1&&n<=200);
+  } catch (e) { return []; }
 }
 function updateCatPointsUI() {
   const pt = getCatPoints();
