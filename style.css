@@ -3174,3 +3174,9 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
   .list-label{flex:1 1 100%}
   .perfect-check{margin-left:auto}
 }
+.list-item .list-label{flex:1 1 220px;min-width:0}
+.list-item .list-text{flex:1 1 auto;min-width:0}
+@media (max-width:640px){
+  .list-item .list-label{flex:1 1 100%;width:100%}
+  .list-item .perfect-check{margin-left:auto}
+}
