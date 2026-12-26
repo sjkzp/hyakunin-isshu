@@ -166,7 +166,7 @@ function saveSettings() {
   localStorage.setItem('quiz-count', quizCount);
   localStorage.setItem('cat-mode-enabled', catModeEnabled);
   updateCatModeUI();
-  if (catModeEnabled && soundEnabled) { preloadCatCostumes(); startCatBgm(); }
+  if (catModeEnabled && soundEnabled) { preloadCatCostumes(); }
   else stopCatBgm();
 }
 
@@ -180,8 +180,6 @@ function toggleCatMode() {
   updateCatModeUI();
   if (catModeEnabled) {
     preloadCatCostumes();
-    startCatBgm();
-    celebrateCat(1, '猫モード、はじまるよ！');
   } else {
     stopCatBgm();
     stopCatMusic();
@@ -654,7 +652,7 @@ function duckCatBgm(durationMs) {
 // ブラウザの自動再生制限対策: 最初の操作でBGM開始
 ['pointerdown', 'touchend', 'click'].forEach(ev => {
   document.addEventListener(ev, () => {
-    if (catModeEnabled && soundEnabled) { preloadCatCostumes(); unlockCatAudio(); startCatBgm(); }
+    if (catModeEnabled && soundEnabled) { preloadCatCostumes(); unlockCatAudio(); }
   }, { passive: true });
 });
 
