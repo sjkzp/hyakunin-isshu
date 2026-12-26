@@ -765,16 +765,56 @@ function spinCatGacha() {
   owned.push(card.id);
   localStorage.setItem('cat-cards-owned', JSON.stringify(owned));
   renderCatCards();
+  playGachaShow(card);
+}
+
+function playGachaShow(card) {
   const detail = document.getElementById('cat-card-detail');
-  if (detail) {
-    detail.innerHTML = '<div class="cat-card-detail-inner"><div class="cat-gacha-capsule">🎰</div><div class="cat-card-got">ガチャガチャ…</div></div>';
-    detail.classList.remove('hidden');
-  }
-  if (typeof playCatTone === 'function') { playCatTone(660, 0, .12, 'triangle', .12); playCatTone(880, .12, .12, 'triangle', .12); playCatTone(1180, .24, .2, 'triangle', .12); }
+  if (!detail) { showCatCardDetail(card, true, true); return; }
+  const glow = ['', '#90caf9', '#b0bec5', '#ffd54f', '#ff8a65', '#ea80fc'][card.rarity];
+  const rarityLabel = ['', '★', '★★', '★★★ レア！', '★★★★ スーパーレア！', '★★★★★ ウルトラレア！！'][card.rarity];
+  detail.innerHTML = '<div class="gacha-stage rarity-' + card.rarity + '" style="--gacha-glow:' + glow + '">' +
+    '<div class="gacha-rays"></div><div class="gacha-confetti"></div>' +
+    '<div class="gacha-capsule-wrap"><div class="gacha-capsule"><div class="gacha-capsule-top"></div><div class="gacha-capsule-band"></div><div class="gacha-capsule-bottom">🐾</div></div></div>' +
+    '<div class="gacha-flip hidden"><div class="gacha-flip-inner"><div class="gacha-card-back">🐱<span>？</span></div><div class="gacha-card-front">' + catCardHTML(card, true) + '</div></div></div>' +
+    '<div class="gacha-rarity hidden">' + rarityLabel + '</div>' +
+    '<div class="gacha-name hidden">' + card.name + '</div>' +
+    '<div class="gacha-tap hidden">タップで閉じる</div></div>';
+  detail.classList.remove('hidden');
+  const stage = detail.querySelector('.gacha-stage');
+  const tone = (f, t, d, type, v) => { if (soundEnabled && typeof playCatTone === 'function') playCatTone(f, t, d, type || 'triangle', v || .12); };
+  // stage1: capsule rattling
+  [0, .18, .36, .54].forEach((t, i) => tone(300 + i * 60, t, .08, 'square', .05));
   setTimeout(() => {
-    showCatCardDetail(card, true, true);
-    if (catModeEnabled) celebrateCat(card.rarity >= 4 ? 3 : 1, '「' + card.name + '」ゲット！');
-  }, 900);
+    stage.classList.add('is-cracking');
+    tone(520, 0, .15, 'triangle', .14); tone(780, .12, .15, 'triangle', .14);
+  }, 850);
+  setTimeout(() => {
+    stage.classList.add('is-revealed');
+    const flip = stage.querySelector('.gacha-flip'); flip.classList.remove('hidden');
+    stage.querySelector('.gacha-capsule-wrap').classList.add('hidden');
+    // fanfare scaled by rarity
+    const base = [523, 587, 659, 784, 880, 1047];
+    for (let i = 0; i < 2 + card.rarity; i++) tone(base[i], i * .13, .28, 'triangle', .14);
+    if (card.rarity >= 4) [1319, 1568, 2093].forEach((f, i) => tone(f, .7 + i * .15, .4, 'sine', .12));
+    // confetti burst
+    const conf = stage.querySelector('.gacha-confetti');
+    const marks = ['🎉', '⭐', '🐾', '💖', '✨', '🎀'];
+    for (let i = 0; i < 14 + card.rarity * 10; i++) {
+      const p = document.createElement('span');
+      p.textContent = marks[i % marks.length];
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDelay = (Math.random() * .5) + 's';
+      p.style.fontSize = (16 + Math.random() * 22) + 'px';
+      conf.appendChild(p);
+    }
+    setTimeout(() => {
+      stage.querySelector('.gacha-rarity').classList.remove('hidden');
+      stage.querySelector('.gacha-name').classList.remove('hidden');
+      stage.querySelector('.gacha-tap').classList.remove('hidden');
+      if (catModeEnabled) celebrateCat(card.rarity >= 4 ? 5 : card.rarity >= 3 ? 3 : 1, '「' + card.name + '」ゲット！');
+    }, 650);
+  }, 1400);
 }
 function showCatCardDetail(card, owned, justBought) {
   const detail = document.getElementById('cat-card-detail');
@@ -783,7 +823,7 @@ function showCatCardDetail(card, owned, justBought) {
     (justBought ? '<div class="cat-card-got">🎉 ゲット！</div>' : '') +
     catCardHTML(card, owned) +
     '<div class="cat-card-detail-name">' + card.name + ' ' + '★'.repeat(card.rarity) + '</div>' +
-    (owned ? '<button class="cat-fav-btn" onclick="toggleFavoriteCat(' + card.no + ')">' + (getFavoriteCat()===card.no ? '💖 お気に入り中（右下に固定）' : '🤍 お気に入りにして右下に固定') + '</button>' : '') + '</div>';
+    (owned ? '<button class="cat-fav-btn" onclick="event.stopPropagation();toggleFavoriteCat(' + card.no + ')">' + (getFavoriteCat()===card.no ? '💖 お気に入り中（右下に固定）' : '🤍 お気に入りにして右下に固定') + '</button>' : '') + '</div>';
   detail.classList.remove('hidden');
 }
 function closeCatCardDetail() {
