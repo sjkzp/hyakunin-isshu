@@ -1104,7 +1104,7 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     // 正解時も下の句を読み上げ
     if (autoSpeakEnabled) {
       setTimeout(() => {
-        speakShimo(q.shimo);
+        speakShimo(q.shimo, q.id);
       }, 400);
     }
     
@@ -1503,8 +1503,39 @@ function showResult() {
   }
 }
 
+
+// もぐの声（録音済み音声。上の句/下の句を1ファイルに連結しオフセットで区切る）
+const VOICE_OFFSETS = {"kami": [0.0, 4.184, 8.28, 12.16, 16.474, 20.353, 23.668, 26.982, 30.905, 34.262, 37.576, 41.673, 44.9, 48.606, 52.572, 56.365, 59.896, 63.167, 67.264, 71.186, 74.631, 77.858, 81.085, 84.4, 87.627, 91.463, 94.907, 98.178, 102.275, 105.632, 108.903, 112.348, 115.618, 119.715, 122.986, 126.3, 129.657, 133.015, 136.199, 139.513, 143.001, 146.315, 149.499, 152.77, 156.084, 159.441, 162.712, 166.026, 170.166, 173.524, 176.751, 180.718, 183.901, 187.129, 190.225, 194.235, 197.332, 201.516, 204.699, 207.97, 212.241, 215.511, 218.782, 222.009, 225.975, 229.29, 232.647, 236.614, 240.667, 243.938, 248.034, 251.392, 255.402, 259.151, 262.465, 265.866, 269.702, 273.755, 276.765, 280.036, 283.176, 287.316, 290.717, 294.727, 298.085, 302.051, 305.496, 309.853, 313.211, 317.308, 320.665, 324.501, 328.033, 331.477, 334.879, 338.236, 341.42, 344.647, 347.961, 351.275], "shimo": [0.0, 2.879, 5.541, 8.464, 11.474, 14.353, 17.102, 19.982, 22.992, 25.741, 28.49, 31.456, 34.335, 37.041, 39.746, 42.626, 45.374, 48.08, 50.959, 53.839, 56.718, 59.597, 62.651, 65.617, 68.496, 71.202, 73.994, 76.743, 79.623, 82.415, 85.077, 87.869, 90.531, 93.454, 96.116, 98.735, 101.527, 104.276, 107.416, 109.948, 112.914, 115.489, 118.456, 121.248, 123.997, 126.703, 129.582, 132.505, 135.08, 138.481, 141.404, 144.109, 146.945, 149.738, 152.443, 155.236, 158.028, 160.951, 163.7, 166.579, 169.632, 172.729, 175.522, 178.314, 181.019, 183.899, 186.691, 189.527, 192.276, 194.895, 197.687, 200.653, 203.446, 206.412, 209.118, 211.867, 214.572, 217.843, 220.809, 223.819, 226.785, 229.708, 232.5, 235.423, 238.39, 241.269, 244.322, 247.028, 249.82, 252.743, 255.666, 258.371, 261.251, 264.043, 266.966, 269.976, 272.768, 275.691, 278.614, 281.841]};
+let voiceAudio = null, voiceStopTimer = null;
+function playVoiceSegment(kind, id) {
+  const offsets = VOICE_OFFSETS[kind];
+  if (!offsets || !id || id < 1 || id > 100) return false;
+  try {
+    if (!voiceAudio) voiceAudio = new Audio();
+    const src = kind === 'kami' ? 'voice-kami.mp3' : 'voice-shimo.mp3';
+    if (!voiceAudio.src.endsWith(src)) voiceAudio.src = src;
+    const start = offsets[id - 1];
+    const end = id < 100 ? offsets[id] : null;
+    voiceAudio.pause();
+    const begin = () => {
+      try { voiceAudio.currentTime = start; } catch (e) {}
+      voiceAudio.play().catch(() => {});
+      if (voiceStopTimer) clearTimeout(voiceStopTimer);
+      if (end) voiceStopTimer = setTimeout(() => voiceAudio.pause(), Math.max(300, (end - start) * 1000));
+    };
+    if (voiceAudio.readyState >= 1) begin();
+    else { voiceAudio.addEventListener('loadedmetadata', begin, { once: true }); voiceAudio.load(); }
+    return true;
+  } catch (e) { return false; }
+}
+
 function speakKami() {
   const q = currentQuiz[index];
+  if (q && playVoiceSegment('kami', q.id)) {
+    const btn = document.querySelector('.speak-btn');
+    if (btn) { btn.style.transform = 'scale(0.95)'; setTimeout(() => { btn.style.transform = 'scale(1)'; }, 200); }
+    return;
+  }
   
   // 句点で区切られたyomiを使用（句点は自然な間になる）
   let kamiText = q.yomi;
@@ -1573,7 +1604,8 @@ function speakKami() {
 }
 
 // 下の句を読み上げる
-function speakShimo(shimoText) {
+function speakShimo(shimoText, id) {
+  if (id && playVoiceSegment('shimo', id)) return;
   // 歴史的仮名遣いを現代仮名遣いに変換
   let readableText = shimoText
     // 「てふ」「でふ」等
