@@ -22,6 +22,8 @@ let catDanceBag = [];
 let catAudioCtx = null;
 let catMusicGain = null;
 let catNoiseBuffer = null;
+let catBgm = null;
+let catCostumesPreloaded = false;
 
 // フィードバック表示用のタイマーID
 let feedbackTimer = null;
@@ -164,6 +166,8 @@ function saveSettings() {
   localStorage.setItem('quiz-count', quizCount);
   localStorage.setItem('cat-mode-enabled', catModeEnabled);
   updateCatModeUI();
+  if (catModeEnabled && soundEnabled) { preloadCatCostumes(); startCatBgm(); }
+  else stopCatBgm();
 }
 
 
@@ -175,8 +179,11 @@ function toggleCatMode() {
   if (catModeCheckbox) catModeCheckbox.checked = catModeEnabled;
   updateCatModeUI();
   if (catModeEnabled) {
+    preloadCatCostumes();
+    startCatBgm();
     celebrateCat(1, '猫モード、はじまるよ！');
   } else {
+    stopCatBgm();
     stopCatMusic();
     const overlay = document.getElementById('cat-celebration');
     if (overlay) overlay.classList.add('hidden');
@@ -445,6 +452,11 @@ function celebrateCat(currentCombo, message) {
   overlay.style.setProperty('--cat-c1', dance.colors[0]);
   overlay.style.setProperty('--cat-c2', dance.colors[1]);
   overlay.style.setProperty('--cat-c3', dance.colors[2]);
+  overlay.style.setProperty('--cat-beat', (120 / dance.bpm).toFixed(3) + 's');
+  const danceImg = overlay.querySelector('.cat-dance-img');
+  if (danceImg) danceImg.src = 'cat-' + dance.id + '.webp';
+  const cornerImg = document.getElementById('cat-corner');
+  if (cornerImg) cornerImg.src = 'cat-' + dance.id + '.webp';
 
   const phrases = ['やったー！', 'すごい！', 'にゃんとも正解！', 'その調子！', 'ぴょんぴょん！', '天才かも！'];
   let text = message;
@@ -474,6 +486,7 @@ function celebrateCat(currentCombo, message) {
 
   let duration = 2100 + level * 500;
   if (soundEnabled) duration = Math.max(duration, playCatDanceMusic(dance, level, currentCombo) + 250);
+  duckCatBgm(duration);
   showCatOverlay(overlay, duration);
 }
 
@@ -494,6 +507,8 @@ function sadCat(prevCombo) {
   overlay.style.setProperty('--cat-c1', '#90a4ae');
   overlay.style.setProperty('--cat-c2', '#b0bec5');
   overlay.style.setProperty('--cat-c3', '#78909c');
+  const sadImg = overlay.querySelector('.cat-dance-img');
+  if (sadImg) sadImg.src = 'cat-dance.webp';
   speech.textContent = phrases[Math.floor(Math.random() * phrases.length)];
   if (label) label.textContent = '💧 ざんねんにゃん…';
   if (banner) {
@@ -514,8 +529,87 @@ function sadCat(prevCombo) {
       playCatWrongSound(ctx, master, ctx.currentTime + 0.03);
     }
   }
+  duckCatBgm(1500);
   showCatOverlay(overlay, 1500);
 }
+
+
+// ===== 猫モードBGM（その場生成ループ） =====
+function preloadCatCostumes() {
+  if (catCostumesPreloaded) return;
+  catCostumesPreloaded = true;
+  CAT_DANCES.forEach(d => { const img = new Image(); img.src = 'cat-' + d.id + '.webp'; });
+}
+
+const CAT_BGM_CHORDS = [48, 45, 41, 43]; // C Am F G
+const CAT_BGM_MELODY = [
+  12,-1,16,-1,19,-1,16,-1, 21,-1,19,-1,16,-1,12,-1,
+  12,-1,16,-1,19,-1,24,-1, 21,-1,19,-1,16,-1,14,-1,
+  12,-1,16,-1,19,-1,16,-1, 17,-1,16,-1,14,-1,12,-1,
+  14,-1,16,-1,19,-1,16,-1, 12,-1,-1,-1,-1,-1,-1,-1,
+];
+
+function startCatBgm() {
+  if (!catModeEnabled || !soundEnabled || catBgm) return;
+  const ctx = getCatAudio();
+  if (!ctx) return;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.0001;
+  gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.8);
+  gain.connect(ctx.destination);
+  catBgm = { gain: gain, step: 0, nextTime: ctx.currentTime + 0.1, timer: null };
+  const stepDur = 60 / 112 / 4;
+  const schedule = () => {
+    if (!catBgm) return;
+    while (catBgm.nextTime < ctx.currentTime + 0.45) {
+      const step = catBgm.step;
+      const t = catBgm.nextTime;
+      const bar = Math.floor(step / 16) % 4;
+      const s16 = step % 16;
+      const root = CAT_BGM_CHORDS[bar];
+      if (s16 % 4 === 0) catTone(ctx, gain, 130, t, 0.14, 'sine', 0.16, 55);
+      if (s16 === 4 || s16 === 12) catNoise(ctx, gain, t, 0.09, 0.05, 2200, 'bandpass');
+      if (s16 % 2 === 1) catNoise(ctx, gain, t, 0.03, 0.025, 9000);
+      if (s16 % 4 === 0) catTone(ctx, gain, midiFreq(root), t, stepDur * 3.4, 'triangle', 0.10);
+      if (s16 === 8) catTone(ctx, gain, midiFreq(root + 7), t, stepDur * 3.4, 'triangle', 0.08);
+      if (s16 % 4 === 2) [0, 4, 7].forEach(n => catTone(ctx, gain, midiFreq(root + 12 + n), t, stepDur * 1.7, 'triangle', 0.028));
+      const mel = CAT_BGM_MELODY[step % 64];
+      if (mel >= 0) catTone(ctx, gain, midiFreq(60 + mel), t, stepDur * 2.1, 'sine', 0.075);
+      catBgm.step++;
+      catBgm.nextTime += stepDur;
+    }
+  };
+  schedule();
+  catBgm.timer = setInterval(schedule, 180);
+}
+
+function stopCatBgm() {
+  if (!catBgm) return;
+  clearInterval(catBgm.timer);
+  const gain = catBgm.gain;
+  catBgm = null;
+  if (catAudioCtx) {
+    try {
+      gain.gain.cancelScheduledValues(catAudioCtx.currentTime);
+      gain.gain.setTargetAtTime(0.0001, catAudioCtx.currentTime, 0.12);
+      setTimeout(() => { try { gain.disconnect(); } catch (e) {} }, 600);
+    } catch (e) {}
+  }
+}
+
+function duckCatBgm(durationMs) {
+  if (!catBgm || !catAudioCtx) return;
+  const t = catAudioCtx.currentTime;
+  const gain = catBgm.gain.gain;
+  gain.cancelScheduledValues(t);
+  gain.setTargetAtTime(0.10, t, 0.08);
+  gain.setTargetAtTime(0.5, t + durationMs / 1000, 0.25);
+}
+
+// ブラウザの自動再生制限対策: 最初の操作でBGM開始
+document.addEventListener('pointerdown', () => {
+  if (catModeEnabled && soundEnabled) { preloadCatCostumes(); startCatBgm(); }
+}, { passive: true });
 
 // 出題件数の選択肢を更新
 function updateQuizCountOptions() {
@@ -1649,6 +1743,111 @@ function deletePattern() {
   
   // プルダウンを更新
   loadSavedPatterns();
+}
+
+// ========================================
+// パターン共有コード
+// 形式: HYAKU1-<base64url>（中身は 出題件数1byte + 100首ビットマスク13byte + 名前UTF-8）
+// ========================================
+
+function encodePatternCode(pattern) {
+  const nameBytes = new TextEncoder().encode(pattern.name || '共有パターン');
+  const bytes = new Uint8Array(1 + 13 + nameBytes.length);
+  bytes[0] = pattern.quizCount >= 9999 ? 255 : Math.min(pattern.quizCount || 10, 254);
+  (pattern.selected || []).forEach(id => {
+    if (id >= 1 && id <= 100) bytes[1 + ((id - 1) >> 3)] |= 1 << ((id - 1) & 7);
+  });
+  bytes.set(nameBytes, 14);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return 'HYAKU1-' + b64;
+}
+
+function decodePatternCode(code) {
+  const cleaned = String(code || '').trim().replace(/\s+/g, '');
+  const match = cleaned.match(/HYAKU1-([A-Za-z0-9\-_]+)/i);
+  if (!match) throw new Error('コードの形式が違います');
+  let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  if (bin.length < 14) throw new Error('コードが短すぎます');
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const selectedIds = [];
+  for (let id = 1; id <= 100; id++) {
+    if (bytes[1 + ((id - 1) >> 3)] & (1 << ((id - 1) & 7))) selectedIds.push(id);
+  }
+  if (selectedIds.length === 0) throw new Error('歌が1首も入っていません');
+  const name = new TextDecoder().decode(bytes.slice(14)).trim() || '共有パターン';
+  return {
+    name: name.slice(0, 40),
+    selected: selectedIds,
+    quizCount: bytes[0] === 255 ? 9999 : bytes[0],
+    timestamp: new Date().toISOString()
+  };
+}
+
+async function sharePatternCode() {
+  const select = document.getElementById('pattern-select');
+  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  let pattern = select && select.value !== '' ? patterns[parseInt(select.value)] : null;
+  if (!pattern) {
+    if (selected.length === 0) {
+      alert('共有する歌が選択されていません。保存済みパターンを選ぶか、歌を選択してください。');
+      return;
+    }
+    const name = prompt('共有するパターンの名前を入力してください：', '共有パターン');
+    if (name === null) return;
+    pattern = { name: name.trim() || '共有パターン', selected: [...selected], quizCount: quizCount };
+  }
+  const code = encodePatternCode(pattern);
+  const text = '百人一首クイズのパターン「' + pattern.name + '」（' + pattern.selected.length + '首）\n' +
+    '歌の一覧画面で「コードを読み込む」から貼り付けてね\n' + code;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('「' + pattern.name + '」の共有コードをコピーしました。\nLINEやメールに貼って送れます。');
+  } catch (e) {
+    prompt('このコードをコピーして送ってください：', code);
+  }
+}
+
+function importPatternCode() {
+  const code = prompt('共有コードを貼り付けてください：');
+  if (code === null || code.trim() === '') return;
+  let pattern;
+  try {
+    pattern = decodePatternCode(code);
+  } catch (e) {
+    alert('コードを読み取れませんでした。コード全体がコピーできているか確認してください。');
+    return;
+  }
+  const patterns = JSON.parse(localStorage.getItem('hyakunin-patterns') || '[]');
+  const existingIndex = patterns.findIndex(p => p.name === pattern.name && !p.isDefault);
+  let index;
+  if (existingIndex >= 0) {
+    if (!confirm('「' + pattern.name + '」は既にあります。上書きしますか？\n（キャンセルすると読み込みだけ行います）')) {
+      index = -1;
+    } else {
+      patterns[existingIndex] = pattern;
+      index = existingIndex;
+    }
+  } else {
+    patterns.push(pattern);
+    index = patterns.length - 1;
+  }
+  if (index >= 0) localStorage.setItem('hyakunin-patterns', JSON.stringify(patterns));
+
+  selected = [...pattern.selected];
+  initialSelected = [...pattern.selected];
+  if (pattern.quizCount !== undefined) quizCount = pattern.quizCount;
+  saveSelectedSongs();
+  saveSettings();
+  showList();
+  updateQuizCountOptions();
+  loadSavedPatterns();
+  const select = document.getElementById('pattern-select');
+  if (select && index >= 0) select.value = String(index);
+  alert('「' + pattern.name + '」（' + pattern.selected.length + '首）を読み込みました。');
 }
 
 // ========================================

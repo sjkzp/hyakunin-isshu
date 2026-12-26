@@ -924,6 +924,7 @@ body {
 /* 選択パターン保存・読み込み */
 .pattern-load-section {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   justify-content: center;
@@ -947,6 +948,8 @@ body {
 }
 
 .btn-pattern-load,
+.btn-pattern-share,
+.btn-pattern-import,
 .btn-pattern-rename,
 .btn-pattern-delete {
   padding: 10px 20px;
@@ -2316,3 +2319,43 @@ body.cat-shake { animation: catScreenShake 0.45s ease-in-out 3; }
     animation-iteration-count: 1;
   }
 }
+
+.btn-pattern-share {
+  background: linear-gradient(135deg, #ff8fab 0%, #ff5d8f 100%);
+  color: white;
+  box-shadow: 0 3px 10px rgba(255, 93, 143, 0.35);
+}
+.btn-pattern-share:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 93, 143, 0.45); }
+.btn-pattern-import {
+  background: linear-gradient(135deg, #ffb703 0%, #fb8500 100%);
+  color: white;
+  box-shadow: 0 3px 10px rgba(251, 133, 0, 0.35);
+}
+.btn-pattern-import:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(251, 133, 0, 0.45); }
+
+/* ぬるぬるモーション: ビート同期＋滑らかなイージング＋二次モーション */
+.cat-dance-img { will-change: transform; }
+.cat-celebration.is-dancing .cat-dance-img {
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-duration: var(--cat-beat, 0.9s);
+}
+.cat-celebration.is-dancing[data-dance="ballet"] .cat-dance-img,
+.cat-celebration.is-dancing[data-dance="tango"] .cat-dance-img,
+.cat-celebration.is-dancing[data-dance="hula"] .cat-dance-img {
+  animation-duration: calc(var(--cat-beat, 0.9s) * 2);
+}
+.cat-celebration.is-dancing[data-dance="robot"] .cat-dance-img {
+  animation-timing-function: steps(1, end);
+  animation-duration: calc(var(--cat-beat, 0.9s) * 2);
+}
+.cat-celebration.is-dancing .cat-celebration-inner {
+  animation: catPopIn 0.38s cubic-bezier(0.2, 1.6, 0.4, 1) both, catInnerSway var(--cat-beat, 0.9s) cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.38s infinite alternate;
+}
+@keyframes catInnerSway {
+  from { transform: translateX(-52%) translateY(0) rotate(-1.1deg); }
+  to { transform: translateX(-48%) translateY(-7px) rotate(1.1deg); }
+}
+.cat-celebration.is-dancing .cat-speech {
+  animation: catSpeechWiggle var(--cat-beat, 0.9s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+}
+.cat-corner { transition: opacity 0.3s ease; }
