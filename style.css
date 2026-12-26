@@ -2757,3 +2757,4 @@ body.hint-open .cat-corner{bottom:calc(8px + 36vh)}
 @keyframes catDetailPopIn{from{transform:translateY(50px) scale(.7);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 .cat-card-detail-inner{animation:catDetailPopIn .35s cubic-bezier(.2,1.6,.4,1) both;max-width:86vw}
 .cat-card-detail{padding:16px;box-sizing:border-box}
+.feedback.correct{font-size:min(34vw,220px);line-height:1}

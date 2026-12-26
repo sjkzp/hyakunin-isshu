@@ -1142,7 +1142,7 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     // 選択したボタンを正解色に
     selectedButton.classList.add('selected-correct');
     
-    showFeedback('⭕ 正解', 'correct');
+    showFeedback('⭕', 'correct');
     if (catModeEnabled) celebrateCat(combo);
     else if (soundEnabled) playSound('correct');
     
@@ -1176,7 +1176,6 @@ function answer(isCorrect, selectedButton, correctAnswer) {
     selectedButton.classList.add('selected-wrong');
     selectedButton.disabled = true;
     
-    showFeedback('❌ 残念', 'wrong');
     if (catModeEnabled) sadCat(prevCombo);
     else if (soundEnabled) playSound('wrong');
     
