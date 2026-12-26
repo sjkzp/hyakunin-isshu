@@ -455,9 +455,19 @@ function celebrateCat(currentCombo, message) {
   overlay.style.setProperty('--cat-c3', dance.colors[2]);
   overlay.style.setProperty('--cat-beat', (120 / dance.bpm).toFixed(3) + 's');
   const danceImg = overlay.querySelector('.cat-dance-img');
-  if (danceImg) danceImg.src = 'cat-' + dance.id + '.webp';
   const cornerImg = document.getElementById('cat-corner');
-  if (cornerImg) cornerImg.src = 'cat-' + dance.id + '.webp';
+  const ownedCards = (typeof getOwnedCatCards === 'function') ? getOwnedCatCards() : [];
+  if (ownedCards.length > 0) {
+    const cardNo = ownedCards[Math.floor(Math.random() * ownedCards.length)];
+    const card = CAT_CARDS[cardNo - 1];
+    setCatArt(danceImg, 'cat-cards-sheet.webp', cardNo);
+    setCatArt(cornerImg, 'cat-cards-sheet.webp', cardNo);
+    const labelEl = document.getElementById('cat-dance-label');
+    if (labelEl && card) labelEl.textContent = '🃏 ' + card.name + '登場！';
+  } else {
+    setCatArt(danceImg, 'cat-' + dance.id + '.webp');
+    setCatArt(cornerImg, 'cat-' + dance.id + '.webp');
+  }
 
   const phrases = ['やったー！', 'すごい！', 'にゃんとも正解！', 'その調子！', 'ぴょんぴょん！', '天才かも！'];
   let text = message;
@@ -509,7 +519,7 @@ function sadCat(prevCombo) {
   overlay.style.setProperty('--cat-c2', '#b0bec5');
   overlay.style.setProperty('--cat-c3', '#78909c');
   const sadImg = overlay.querySelector('.cat-dance-img');
-  if (sadImg) sadImg.src = 'cat-dance.webp';
+  setCatArt(sadImg, 'cat-dance.webp');
   speech.textContent = phrases[Math.floor(Math.random() * phrases.length)];
   if (label) label.textContent = '💧 ざんねんにゃん…';
   if (banner) {
@@ -652,42 +662,36 @@ function duckCatBgm(durationMs) {
 // ========================================
 // ptと猫カード100種（衣装10×テーマ10）
 // ========================================
-const CAT_CARD_THEMES = [
-  { id:'sakura', name:'さくら', icon:'🌸', bg:'linear-gradient(160deg,#ffe3ec,#ffb7c5 55%,#ff8fab)', rarity:1 },
-  { id:'umi', name:'うみ', icon:'🌊', bg:'linear-gradient(160deg,#caf0f8,#48cae4 55%,#0077b6)', rarity:1 },
-  { id:'mori', name:'もり', icon:'🌲', bg:'linear-gradient(160deg,#d8f3dc,#74c69d 55%,#2d6a4f)', rarity:1 },
-  { id:'aki', name:'あき', icon:'🍁', bg:'linear-gradient(160deg,#ffe5d9,#f4a261 55%,#bc4749)', rarity:2 },
-  { id:'yuki', name:'ゆき', icon:'❄️', bg:'linear-gradient(160deg,#ffffff,#caf0f8 55%,#90e0ef)', rarity:2 },
-  { id:'yuyake', name:'ゆうやけ', icon:'🌇', bg:'linear-gradient(160deg,#ffd6a5,#ff8c69 55%,#9d4edd)', rarity:2 },
-  { id:'niji', name:'にじ', icon:'🌈', bg:'linear-gradient(160deg,#ffadad,#ffd6a5 30%,#fdffb6 50%,#caffbf 70%,#9bf6ff)', rarity:3 },
-  { id:'matsuri-yoru', name:'まつりの夜', icon:'🏮', bg:'linear-gradient(160deg,#3a0ca3,#7209b7 55%,#f72585)', rarity:3 },
-  { id:'hoshizora', name:'ほしぞら', icon:'⭐', bg:'linear-gradient(160deg,#10002b,#3c096c 55%,#5a189a)', rarity:4 },
-  { id:'gold', name:'きらきら金', icon:'👑', bg:'linear-gradient(160deg,#fff3b0,#ffd60a 45%,#e09f3e 75%,#9e6b1e)', rarity:5 },
-];
-const CAT_CARD_COSTUMES = [
-  { id:'disco', name:'ディスコ' }, { id:'samba', name:'サンバ' }, { id:'hula', name:'ハワイアン' },
-  { id:'ballet', name:'バレエ' }, { id:'hiphop', name:'ヒップホップ' }, { id:'rock', name:'ロック' },
-  { id:'matsuri', name:'お祭り' }, { id:'idol', name:'アイドル' }, { id:'tango', name:'タンゴ' },
-  { id:'robot', name:'ロボット' },
-];
-const CAT_CARDS = [];
-CAT_CARD_THEMES.forEach((theme, ti) => {
-  CAT_CARD_COSTUMES.forEach((costume, ci) => {
-    const rarity = Math.min(5, theme.rarity + (ci >= 8 ? 1 : 0));
-    CAT_CARDS.push({
-      no: ti * 10 + ci + 1,
-      id: theme.id + '-' + costume.id,
-      name: theme.name + costume.name + '猫',
-      theme: theme, costume: costume, rarity: rarity,
-      price: [0, 50, 100, 200, 350, 600][rarity],
-    });
-  });
+const CAT_CARD_NAMES = ["消防士猫", "警察官猫", "お医者さん猫", "コック猫", "パイロット猫", "宇宙飛行士猫", "探偵猫", "魔法使い猫", "忍者猫", "海賊猫", "騎士猫", "王様猫", "お姫様猫", "サンタ猫", "雪だるま猫", "かぼちゃ猫", "魔女猫", "吸血鬼猫", "天使猫", "悪魔猫", "サッカー猫", "野球猫", "テニス猫", "バスケ猫", "水泳猫", "スキー猫", "スケボー猫", "サーフィン猫", "ボクシング猫", "柔道猫", "剣道猫", "弓道猫", "ゴルフ猫", "釣り猫", "登山猫", "キャンプ猫", "自転車猫", "バイク猫", "レーサー猫", "チア猫", "着物猫", "袴猫", "巫女猫", "侍猫", "町娘猫", "花魁猫", "相撲猫", "歌舞伎猫", "忍者修行猫", "くノ一猫", "フランス猫", "イタリア猫", "メキシコ猫", "インド猫", "エジプト猫", "ハワイ猫", "カウボーイ猫", "バイキング猫", "ローマ猫", "アラビアン猫", "うさぎ猫", "くま猫", "パンダ猫", "ペンギン猫", "ふくろう猫", "きつね猫", "たぬき猫", "しか猫", "ひつじ猫", "ぶた猫", "かえる猫", "亀猫", "魚猫", "たこ猫", "くらげ猫", "ちょうちょ猫", "てんとう虫猫", "はち猫", "恐竜猫", "ドラゴン猫", "いちご猫", "りんご猫", "バナナ猫", "すいか猫", "ぶどう猫", "もも猫", "レモン猫", "ケーキ猫", "ドーナツ猫", "アイス猫", "プリン猫", "おにぎり猫", "寿司猫", "ラーメン猫", "パン猫", "チョコ猫", "キャンディ猫", "マカロン猫", "たい焼き猫", "たこ焼き猫"];
+const CAT_CARD_BGS = ["linear-gradient(160deg,#ffe3ec,#ffb7c5 55%,#ff8fab)", "linear-gradient(160deg,#caf0f8,#48cae4 55%,#0077b6)", "linear-gradient(160deg,#d8f3dc,#74c69d 55%,#2d6a4f)", "linear-gradient(160deg,#ffe5d9,#f4a261 55%,#bc4749)", "linear-gradient(160deg,#fff3b0,#ffd60a 45%,#e09f3e)"];
+const CAT_CARD_ICONS = ["💼", "🏅", "🎎", "🌍", "🐾", "🍰"];
+const CAT_CARDS = CAT_CARD_NAMES.map((name, i) => {
+  const rarity = i < 40 ? 1 : i < 65 ? 2 : i < 82 ? 3 : i < 94 ? 4 : 5;
+  return {
+    no: i + 1, id: i + 1, name: name, rarity: rarity,
+    price: [0, 50, 100, 200, 350, 600][rarity],
+    bg: CAT_CARD_BGS[i % CAT_CARD_BGS.length],
+    icon: CAT_CARD_ICONS[Math.floor(i / 20)],
+  };
 });
+function catCardSpriteStyle(no) {
+  const col = (no - 1) % 10, row = Math.floor((no - 1) / 10);
+  return 'background-position:' + (col * 100 / 9) + '% ' + (row * 100 / 9) + '%;';
+}
 let catCardFilter = 'all';
 
 function getCatPoints() { return parseInt(localStorage.getItem('cat-points') || '0', 10) || 0; }
 function getOwnedCatCards() {
-  try { return JSON.parse(localStorage.getItem('cat-cards-owned') || '[]'); } catch (e) { return []; }
+  try {
+    const raw = JSON.parse(localStorage.getItem('cat-cards-owned') || '[]');
+    const nums = raw.filter(x => Number.isInteger(x));
+    if (nums.length !== raw.length) {
+      const migrated = raw.map((_, i) => i + 1);
+      localStorage.setItem('cat-cards-owned', JSON.stringify(migrated));
+      return migrated;
+    }
+    return nums;
+  } catch (e) { return []; }
 }
 function updateCatPointsUI() {
   const pt = getCatPoints();
@@ -708,10 +712,10 @@ function awardCatPoints(n) {
   setTimeout(() => toast.remove(), 1400);
 }
 function catCardHTML(card, owned) {
-  return '<div class="cat-card rarity-' + card.rarity + (owned ? ' is-owned' : ' is-unowned') + '" style="background:' + card.theme.bg + '">' +
+  return '<div class="cat-card rarity-' + card.rarity + (owned ? ' is-owned' : ' is-unowned') + '" style="background:' + card.bg + '">' +
     '<div class="cat-card-no">No.' + String(card.no).padStart(3, '0') + '</div>' +
-    '<div class="cat-card-icon">' + card.theme.icon + '</div>' +
-    '<img src="cat-' + card.costume.id + '.webp" alt="">' +
+    '<div class="cat-card-icon">' + card.icon + '</div>' +
+    '<div class="cat-card-art" style="' + catCardSpriteStyle(card.no) + '"></div>' +
     '<div class="cat-card-name">' + card.name + '</div>' +
     '<div class="cat-card-stars">' + '★'.repeat(card.rarity) + '</div></div>';
 }
@@ -786,6 +790,22 @@ function setCatCardFilter(filter) {
 }
 document.addEventListener('DOMContentLoaded', updateCatPointsUI);
 
+
+
+function setCatArt(el, src, cardNo) {
+  if (!el) return;
+  el.style.backgroundImage = "url('" + src + "')";
+  if (cardNo) {
+    el.classList.add('is-card-sprite');
+    el.style.backgroundSize = '1000% 1000%';
+    el.style.backgroundPosition = ((cardNo - 1) % 10) * 100 / 9 + '% ' + Math.floor((cardNo - 1) / 10) * 100 / 9 + '%';
+  } else {
+    el.classList.remove('is-card-sprite');
+    el.style.backgroundSize = 'contain';
+    el.style.backgroundPosition = 'center bottom';
+  }
+  el.style.backgroundRepeat = 'no-repeat';
+}
 
 // 猫モードの浮遊デコレーション
 function ensureCatPartyDecor() {

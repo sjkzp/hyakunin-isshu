@@ -2602,3 +2602,38 @@ body.cat-mode-on .btn-start { background: linear-gradient(135deg, #ff8fab, #ff5d
 body.cat-mode-on .btn-list { background: linear-gradient(135deg, #ffd60a, #fb8500); color: #5b3a00; }
 body.cat-mode-on .btn-cat-cards { background: linear-gradient(135deg, #c77dff, #7209b7); color: #fff; }
 body.cat-mode-on .btn-settings { background: linear-gradient(135deg, #90e0ef, #4361ee); color: #fff; }
+
+/* 100種カードのスプライト表示 */
+.cat-card-art {
+  position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%);
+  width: 92%; aspect-ratio: 300 / 360;
+  background-image: url('cat-cards-sheet.webp');
+  background-size: 1000% 1000%; background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,.3));
+  animation: catCardArtJelly 1.6s cubic-bezier(0.37,0,0.63,1) infinite;
+}
+@keyframes catCardArtJelly {
+  0%,100% { transform: translateX(-50%) translateY(0) scale(1.04,.95); }
+  50% { transform: translateX(-50%) translateY(-5px) scale(.96,1.05); }
+}
+.cat-card.is-unowned .cat-card-art { filter: grayscale(.75) opacity(.72) drop-shadow(0 6px 8px rgba(0,0,0,.3)); }
+.cat-dance-img.is-card-sprite, .cat-corner.is-card-sprite {
+  object-fit: none;
+  width: 300px; height: 360px;
+  max-width: 72vw; max-height: 52vh;
+  transform-origin: 50% 92%;
+}
+.cat-corner.is-card-sprite { width: 92px; height: 110px; }
+.cat-dance-img {
+  width: min(330px, 72vw); aspect-ratio: 300 / 360; height: auto;
+  background-image: url('cat-dance.webp');
+  background-size: contain; background-position: center bottom; background-repeat: no-repeat;
+}
+.cat-celebration[data-level="2"] .cat-dance-img { width: min(370px, 78vw); height: auto; }
+.cat-celebration[data-level="3"] .cat-dance-img { width: min(410px, 84vw); height: auto; }
+.cat-corner {
+  width: 92px; height: 110px;
+  background-image: url('cat-dance.webp');
+  background-size: contain; background-position: center bottom; background-repeat: no-repeat;
+}
+.cat-dance-img.is-card-sprite, .cat-corner.is-card-sprite { object-fit: unset; max-width: none; max-height: none; }
