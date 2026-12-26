@@ -794,7 +794,7 @@ function playGachaShow(card) {
     '<div class="gacha-capsule-wrap"><div class="gacha-capsule"><div class="gacha-capsule-top"></div><div class="gacha-capsule-band"></div><div class="gacha-capsule-bottom">🐾</div></div></div>' +
     '<div class="gacha-flip hidden"><div class="gacha-flip-inner"><div class="gacha-card-back">🐱<span>？</span></div><div class="gacha-card-front">' + catCardHTML(card, true) + '</div></div></div>' +
     '<div class="gacha-rarity hidden">' + rarityLabel + '</div>' +
-    '<div class="gacha-name hidden">' + card.name + '</div>' +
+    
     '<div class="gacha-tap hidden">タップで閉じる</div></div>';
   detail.classList.remove('hidden');
   const stage = detail.querySelector('.gacha-stage');
@@ -826,7 +826,6 @@ function playGachaShow(card) {
     }
     setTimeout(() => {
       stage.querySelector('.gacha-rarity').classList.remove('hidden');
-      stage.querySelector('.gacha-name').classList.remove('hidden');
       stage.querySelector('.gacha-tap').classList.remove('hidden');
       if (catModeEnabled) celebrateCat(card.rarity >= 4 ? 5 : card.rarity >= 3 ? 3 : 1, '「' + card.name + '」ゲット！');
     }, 650);
@@ -838,7 +837,6 @@ function showCatCardDetail(card, owned, justBought) {
   detail.innerHTML = '<div class="cat-card-detail-inner">' +
     (justBought ? '<div class="cat-card-got">🎉 ゲット！</div>' : '') +
     catCardHTML(card, owned) +
-     '<div class="cat-card-detail-name">' + (owned ? card.name : '？？？') + ' ' + '★'.repeat(card.rarity) + '</div>' +
     (owned ? '<button class="cat-fav-btn" onclick="event.stopPropagation();toggleFavoriteCat(' + card.no + ')">' + (getFavoriteCat()===card.no ? '💖 お気に入り中（右下に固定）' : '🤍 お気に入りにして右下に固定') + '</button>' : '') + '</div>';
   detail.classList.remove('hidden');
 }
