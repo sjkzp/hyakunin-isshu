@@ -2323,7 +2323,7 @@ function updateSaveButtonState() {
   }
 }
 
-function checkLoginBonus(){
+function checkLoginBonus(){if(!catModeEnabled)return;
   try{
     const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const now=new Date(), today=fmt(now);
@@ -2348,7 +2348,7 @@ function checkLoginBonus(){
   }catch(e){}
 }
 const IS_FIRST_LAUNCH=(()=>{try{return localStorage.getItem('cat-points')===null&&!localStorage.getItem('cat-welcome-shown')}catch(e){return false}})();
-function checkWelcomeBonus(){
+function checkWelcomeBonus(){if(!catModeEnabled)return;
   try{
     if(localStorage.getItem('cat-welcome-shown')){checkLoginBonus();return}
     const isFirst=IS_FIRST_LAUNCH;

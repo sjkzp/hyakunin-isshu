@@ -3218,3 +3218,7 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .cat-card .cat-card-stars{font-size:8cqw;bottom:2.5cqw}
 .cat-card .cat-card-no{font-size:7.5cqw}
 .cat-card .cat-card-name{bottom:11.5cqw}
+body:not(.cat-mode-on) .pt-row,
+body:not(.cat-mode-on) .btn-cat-cards,
+body:not(.cat-mode-on) .pt-box,
+body:not(.cat-mode-on) .pt-toast{display:none!important}
