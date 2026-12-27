@@ -2290,7 +2290,10 @@ function checkLoginBonus(){
     localStorage.setItem('cat-points',String(Math.max(0,getCatPoints()+bonus)));updateCatPointsUI();
     const ov=document.createElement('div');
     ov.className='login-bonus-overlay';
-    ov.innerHTML='<div class="login-bonus-card"><div class="login-bonus-title">🎁 連続ログインボーナス</div><div class="login-bonus-days">'+streak+'日目</div><div class="login-bonus-pt">+'+bonus+' pt</div><button class="login-bonus-btn">受け取る</button></div>';
+    const start=Math.floor((streak-1)/10)*10+1;
+    let cells='';
+    for(let i=0;i<10;i++){const d=start+i;cells+='<div class="login-cell'+(d<=streak?' is-stamped':'')+(d===streak?' is-today':'')+'"><span class="login-cell-day">'+d+'日目</span><span class="login-cell-pt">'+(d*10)+'pt</span>'+(d<=streak?'<span class="login-stamp">🐾</span>':'')+'</div>'}
+    ov.innerHTML='<div class="login-bonus-card"><div class="login-bonus-title">🎁 連続ログインボーナス</div><div class="login-bonus-days">'+streak+'日目</div><div class="login-bonus-pt">+'+bonus+' pt</div><div class="login-grid">'+cells+'</div><button class="login-bonus-btn">受け取る</button></div>';
     ov.querySelector('button').onclick=()=>ov.remove();
     ov.onclick=e=>{if(e.target===ov)ov.remove()};
     document.body.appendChild(ov);
