@@ -1368,7 +1368,7 @@ function updateStats() {
 
   document.getElementById("correct-count").textContent = rate + "%";
   document.getElementById("combo-count").textContent = combo;
-  document.getElementById("progress-count").textContent = `${index}/${currentQuiz.length}`;
+  document.getElementById("progress-count").textContent = `${Math.min(quizResults.length, currentQuiz.length)}/${currentQuiz.length}`;
 }
 
 function showList() {
