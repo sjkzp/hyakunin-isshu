@@ -262,8 +262,16 @@ function nextCatDance() {
 function getCatAudio() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
-  if (!catAudioCtx) catAudioCtx = new AudioCtx();
-  if (catAudioCtx.state === 'suspended') catAudioCtx.resume();
+  if (!catAudioCtx) {
+    catAudioCtx = new AudioCtx();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    catAudioCtx.addEventListener('statechange', () => {
+      if (catAudioCtx.state !== 'running' && catAudioCtx.state !== 'closed') {
+        const p = catAudioCtx.resume(); if (p && p.catch) p.catch(() => {});
+      }
+    });
+  }
+  if (catAudioCtx.state !== 'running') { const p = catAudioCtx.resume(); if (p && p.catch) p.catch(() => {}); }
   return catAudioCtx;
 }
 
@@ -332,6 +340,17 @@ function playCatWrongSound(ctx, dest, when) {
 function playCatDanceMusic(dance, level, comboCount) {
   const ctx = getCatAudio();
   if (!ctx) return 1800;
+  if (ctx.state !== 'running') {
+    let done = false;
+    const go = () => { if (!done) { done = true; scheduleCatDanceMusic(ctx, dance, level, comboCount); } };
+    const p = ctx.resume();
+    if (p && p.then) p.then(go).catch(go); else go();
+    setTimeout(go, 350);
+    return 2400;
+  }
+  return scheduleCatDanceMusic(ctx, dance, level, comboCount);
+}
+function scheduleCatDanceMusic(ctx, dance, level, comboCount) {
   stopCatMusic();
   const master = ctx.createGain();
   master.gain.value = 0.9;
@@ -785,6 +804,37 @@ function spinCatGacha() {
   playGachaShow(card);
 }
 
+function playCatTone(freq, delay, dur, type, vol) {
+  const ctx = getCatAudio(); if (!ctx) return;
+  catTone(ctx, ctx.destination, freq, ctx.currentTime + (delay || 0), dur || .2, type || 'triangle', vol || .12);
+}
+function playGachaDrumroll() {
+  if (!soundEnabled) return;
+  const ctx = getCatAudio(); if (!ctx) return;
+  const t0 = ctx.currentTime + .02;
+  let t = 0, gap = .16;
+  while (t < 1.32) {
+    catNoise(ctx, ctx.destination, t0 + t, .05, .05 + .13 * (t / 1.32), 2200, 'bandpass');
+    catTone(ctx, ctx.destination, 180, t0 + t, .05, 'sine', .05 + .08 * (t / 1.32), 90);
+    t += gap; gap = Math.max(.035, gap * .82);
+  }
+  catNoise(ctx, ctx.destination, t0 + 1.38, .5, .18, 7000);
+  catTone(ctx, ctx.destination, 120, t0 + 1.38, .4, 'sine', .3, 45);
+}
+function playGachaFanfare(rarity) {
+  if (!soundEnabled) return;
+  const ctx = getCatAudio(); if (!ctx) return;
+  const t0 = ctx.currentTime + .02;
+  const mel = [72, 76, 79, 84, 79, 84, 88, 84];
+  const bass = [48, 55, 53, 55];
+  mel.forEach((n, i) => catTone(ctx, ctx.destination, midiFreq(n), t0 + i * .16, .3, 'triangle', .14));
+  bass.forEach((n, i) => catTone(ctx, ctx.destination, midiFreq(n), t0 + i * .32, .34, 'sine', .16));
+  for (let i = 0; i < 8; i++) {
+    if (i % 2 === 0) catTone(ctx, ctx.destination, 140, t0 + i * .16, .14, 'sine', .22, 50);
+    else catNoise(ctx, ctx.destination, t0 + i * .16, .08, .08, 2500, 'bandpass');
+  }
+  if (rarity >= 4) [88, 91, 96].forEach((n, i) => catTone(ctx, ctx.destination, midiFreq(n), t0 + 1.3 + i * .14, .45, 'sine', .12));
+}
 function playGachaShow(card) {
   const detail = document.getElementById('cat-card-detail');
   if (!detail) { showCatCardDetail(card, true, true); return; }
@@ -801,7 +851,7 @@ function playGachaShow(card) {
   const stage = detail.querySelector('.gacha-stage');
   const tone = (f, t, d, type, v) => { if (soundEnabled && typeof playCatTone === 'function') playCatTone(f, t, d, type || 'triangle', v || .12); };
   // stage1: capsule rattling
-  [0, .18, .36, .54].forEach((t, i) => tone(300 + i * 60, t, .08, 'square', .05));
+  playGachaDrumroll();
   setTimeout(() => {
     stage.classList.add('is-cracking');
     tone(520, 0, .15, 'triangle', .14); tone(780, .12, .15, 'triangle', .14);
@@ -811,9 +861,7 @@ function playGachaShow(card) {
     const flip = stage.querySelector('.gacha-flip'); flip.classList.remove('hidden');
     stage.querySelector('.gacha-capsule-wrap').classList.add('hidden');
     // fanfare scaled by rarity
-    const base = [523, 587, 659, 784, 880, 1047];
-    for (let i = 0; i < 2 + card.rarity; i++) tone(base[i], i * .13, .28, 'triangle', .14);
-    if (card.rarity >= 4) [1319, 1568, 2093].forEach((f, i) => tone(f, .7 + i * .15, .4, 'sine', .12));
+    playGachaFanfare(card.rarity);
     // confetti burst
     const conf = stage.querySelector('.gacha-confetti');
     const marks = ['🎉', '⭐', '🐾', '💖', '✨', '🎀'];
