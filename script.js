@@ -2299,4 +2299,21 @@ function checkLoginBonus(){
     document.body.appendChild(ov);
   }catch(e){}
 }
-document.addEventListener('DOMContentLoaded',()=>setTimeout(checkLoginBonus,400));
+const IS_FIRST_LAUNCH=(()=>{try{return localStorage.getItem('cat-points')===null&&!localStorage.getItem('cat-welcome-shown')}catch(e){return false}})();
+function checkWelcomeBonus(){
+  try{
+    if(localStorage.getItem('cat-welcome-shown')){checkLoginBonus();return}
+    const isFirst=IS_FIRST_LAUNCH;
+    localStorage.setItem('cat-welcome-shown','1');
+    if(!isFirst){checkLoginBonus();return}
+    getCatPoints();updateCatPointsUI();
+    const ov=document.createElement('div');
+    ov.className='login-bonus-overlay';
+    ov.innerHTML='<div class="login-bonus-card"><div class="login-bonus-cat"></div><div class="login-bonus-title">🎉 はじめまして！</div><div class="login-bonus-days">初回プレゼント</div><div class="login-bonus-pt">100 pt</div><p class="welcome-note">ガチャを2回まわせるよ！<br>クイズに正解してもptがもらえるにゃ🐾</p><button class="login-bonus-btn">受け取る</button></div>';
+    const close=()=>{ov.remove();checkLoginBonus()};
+    ov.querySelector('button').onclick=close;
+    ov.onclick=e=>{if(e.target===ov)close()};
+    document.body.appendChild(ov);
+  }catch(e){checkLoginBonus()}
+}
+document.addEventListener('DOMContentLoaded',()=>setTimeout(checkWelcomeBonus,400));

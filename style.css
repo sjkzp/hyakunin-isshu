@@ -3210,3 +3210,4 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .login-stamp{font-size:1.9rem;opacity:.85;filter:sepia(1) saturate(4) hue-rotate(300deg)}
 .login-bonus-btn{background:linear-gradient(135deg,#ff9eb8,#f25c84);box-shadow:0 4px 0 #d64570;font-family:inherit}
 .login-bonus-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d64570}
+.welcome-note{color:#8a5a6d;font-weight:700;line-height:1.7;margin:12px 0 0}
