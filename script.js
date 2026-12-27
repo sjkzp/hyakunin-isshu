@@ -861,7 +861,7 @@ function playGachaShow(card) {
     const flip = stage.querySelector('.gacha-flip'); flip.classList.remove('hidden');
     stage.querySelector('.gacha-capsule-wrap').classList.add('hidden');
     // fanfare scaled by rarity
-    playGachaFanfare(card.rarity);
+    if (!catModeEnabled) playGachaFanfare(card.rarity); // 猫モード時は長いダンスBGMのみ
     // confetti burst
     const conf = stage.querySelector('.gacha-confetti');
     const marks = ['🎉', '⭐', '🐾', '💖', '✨', '🎀'];
