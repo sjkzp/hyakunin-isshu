@@ -3182,3 +3182,9 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 }
 .pt-row{display:flex;justify-content:center;margin:18px 0 10px}
 .pt-row .pt-badge{font-size:1.05rem;padding:8px 22px}
+.login-bonus-overlay{position:fixed;inset:0;background:rgba(90,40,60,.45);display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px}
+.login-bonus-card{background:#fffdf9;border:3px dashed #f2a7bd;border-radius:28px;padding:28px 36px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.2);animation:catDetailPopIn .35s ease}
+.login-bonus-title{font-weight:800;color:#c2436f;font-size:1.1rem}
+.login-bonus-days{font-size:1.6rem;font-weight:800;color:#6b4632;margin:10px 0 2px}
+.login-bonus-pt{font-size:2rem;font-weight:800;color:#e08a00}
+.login-bonus-btn{margin-top:16px;background:linear-gradient(135deg,#f78fb0,#f25c84);color:#fff;border:none;border-radius:999px;padding:12px 40px;font-size:1.05rem;font-weight:800;cursor:pointer}

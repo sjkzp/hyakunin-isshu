@@ -2274,3 +2274,26 @@ function updateSaveButtonState() {
     saveButton.style.cursor = 'pointer';
   }
 }
+
+function checkLoginBonus(){
+  try{
+    const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const now=new Date(), today=fmt(now);
+    const last=localStorage.getItem('cat-login-last');
+    if(last===today) return;
+    const yest=fmt(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
+    let streak=parseInt(localStorage.getItem('cat-login-streak')||'0',10);
+    streak=(last===yest&&streak>0)?streak+1:1;
+    localStorage.setItem('cat-login-last',today);
+    localStorage.setItem('cat-login-streak',String(streak));
+    const bonus=streak*10;
+    localStorage.setItem('cat-points',String(Math.max(0,getCatPoints()+bonus)));updateCatPointsUI();
+    const ov=document.createElement('div');
+    ov.className='login-bonus-overlay';
+    ov.innerHTML='<div class="login-bonus-card"><div class="login-bonus-title">🎁 連続ログインボーナス</div><div class="login-bonus-days">'+streak+'日目</div><div class="login-bonus-pt">+'+bonus+' pt</div><button class="login-bonus-btn">受け取る</button></div>';
+    ov.querySelector('button').onclick=()=>ov.remove();
+    ov.onclick=e=>{if(e.target===ov)ov.remove()};
+    document.body.appendChild(ov);
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>setTimeout(checkLoginBonus,400));
