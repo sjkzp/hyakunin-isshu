@@ -3197,3 +3197,16 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .login-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.7rem;transform:rotate(-14deg);opacity:.9;pointer-events:none}
 .login-bonus-card{max-width:min(92vw,420px)}
 .login-stamp{font-size:1.45rem;opacity:.55}
+.login-bonus-overlay{background:rgba(255,183,205,.45);backdrop-filter:blur(3px)}
+.login-bonus-card{position:relative;background:radial-gradient(circle at 18px 18px,#ffe3ee 6px,transparent 7px),radial-gradient(circle at calc(100% - 18px) 42px,#fff0d6 6px,transparent 7px),linear-gradient(180deg,#fffafc,#fff3f7);border:3px dashed #f78fb0;border-radius:36px;padding:22px 24px 26px;font-family:'M PLUS Rounded 1c',sans-serif}
+.login-bonus-cat{width:92px;height:92px;margin:-52px auto 2px;background:url('cat-dance.webp') center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(200,80,120,.35));animation:loginCatBounce 1s ease-in-out infinite alternate}
+@keyframes loginCatBounce{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+.login-bonus-title{color:#e75480;font-size:1.15rem;letter-spacing:.02em}
+.login-bonus-days{color:#8a5a3b}
+.login-bonus-pt{color:#ff8fab;text-shadow:0 2px 0 #ffe3ee}
+.login-cell{border-radius:18px;border-color:#ffd3e0;background:rgba(255,255,255,.75)}
+.login-cell.is-stamped{background:linear-gradient(180deg,#ffeef5,#ffdfeC);border-color:#f78fb0}
+.login-cell.is-today{border-color:#f25c84;box-shadow:0 0 0 3px #ffd3e0,0 4px 10px rgba(242,92,132,.25)}
+.login-stamp{font-size:1.9rem;opacity:.85;filter:sepia(1) saturate(4) hue-rotate(300deg)}
+.login-bonus-btn{background:linear-gradient(135deg,#ff9eb8,#f25c84);box-shadow:0 4px 0 #d64570;font-family:inherit}
+.login-bonus-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d64570}
