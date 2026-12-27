@@ -3213,3 +3213,8 @@ body:not(.cat-mode-on) .result-review-check{color:#8a5a2b}
 .welcome-note{color:#8a5a6d;font-weight:700;line-height:1.7;margin:12px 0 0}
 .cat-card-modal{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cat-card-panel{max-height:calc(100dvh - 28px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:auto}
+.cat-card{container-type:inline-size}
+.cat-card .cat-card-name{font-size:11cqw;font-weight:800;bottom:9cqw;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.cat-card .cat-card-stars{font-size:8cqw;bottom:2.5cqw}
+.cat-card .cat-card-no{font-size:7.5cqw}
+.cat-card .cat-card-name{bottom:11.5cqw}
